@@ -510,7 +510,7 @@
       border-radius: 14px;
       padding: 14px 10px;
       text-align: center;
-      cursor: default;
+      cursor: pointer;
       transition: all 0.18s ease;
       display: flex;
       flex-direction: column;
@@ -518,6 +518,12 @@
       justify-content: center;
       min-height: 88px;
       position: relative;
+      user-select: none;
+    }
+
+    .variant-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-1px);
     }
 
     .variant-card.selectable {
@@ -575,6 +581,7 @@
       border-radius: 14px;
       padding: 16px;
       margin-top: 12px;
+      margin-bottom: 12px;
     }
 
     .my-task-box h3 {
@@ -584,14 +591,15 @@
     }
 
     .my-task-content {
-      font-size: 0.96rem;
-      line-height: 1.6;
+      font-size: 1rem;
+      line-height: 1.65;
       color: #0f172a;
       white-space: pre-wrap;
       background: #ffffff;
       border: 1px solid #bbf7d0;
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
+      font-weight: 500;
     }
 
     .room-banner {
@@ -958,8 +966,9 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>Варіанти завдань (10)</h2>
-          <button type="button" class="btn btn-outline btn-sm" onclick="openEditTasksModal()">📝 Тексти 10 завдань</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditTasksModal()">📝 Редагувати всі 10 завдань</button>
         </div>
+        <p class="desc" style="margin-bottom:8px;">Натисніть на картку будь-якого варіанта, щоб відкрити його умову на екрані.</p>
         <div class="variants-grid" id="teacherVariantsGrid"></div>
 
         <div class="toolbar-row" style="margin-top:14px;">
@@ -971,6 +980,21 @@
     </section>
 
   </main>
+
+  <div class="modal-backdrop" id="modalViewTask">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewTaskModalTitle">Варіант №1</h2>
+        <button type="button" class="close-btn" onclick="closeModal('modalViewTask')">&times;</button>
+      </div>
+      <div id="viewTaskModalOwner" style="margin-bottom:10px; font-size:0.86rem; font-weight:700; color:#1e40af;"></div>
+      <div class="my-task-content" id="viewTaskModalBody" style="font-size:1.05rem;"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline" id="viewTaskEditBtn" onclick="editFromViewModal()">✏️ Редагувати</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalViewTask')">Закрити</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="modalEditStudents">
     <div class="modal">
@@ -1080,9 +1104,22 @@
       pin: "lesson7_teacher_pin_v1",
       room: "lesson7_room_code_v1",
       students: "lesson7_students_v2",
-      tasks: "lesson7_tasks_v3",
-      state: "lesson7_state_v5"
+      tasks: "lesson7_tasks_v4",
+      state: "lesson7_state_v6"
     };
+
+    function sanitizeTasks(rawTasks) {
+      if (!Array.isArray(rawTasks) || rawTasks.length !== 10) {
+        return DEFAULT_TASKS.map(t => ({ ...t }));
+      }
+      return DEFAULT_TASKS.map((def, i) => {
+        const found = rawTasks.find(item => Number(item && item.num) === def.num) || rawTasks[i];
+        return {
+          num: def.num,
+          text: (found && typeof found.text === "string" && found.text.trim()) ? found.text : def.text
+        };
+      });
+    }
 
     let lessonState = {
       students: loadJSON(LS_KEYS.students, DEFAULT_STUDENTS).map((name, idx) => ({
@@ -1095,7 +1132,7 @@
         completed: false,
         pickedNextName: null
       })),
-      tasks: loadJSON(LS_KEYS.tasks, DEFAULT_TASKS),
+      tasks: sanitizeTasks(loadJSON(LS_KEYS.tasks, DEFAULT_TASKS)),
       activeWinnerId: null,
       solvingStudentId: null,
       pickingNextStudentId: null,
@@ -1109,6 +1146,7 @@
     const savedTeacherState = loadJSON(LS_KEYS.state, null);
     if (savedTeacherState && Array.isArray(savedTeacherState.students) && savedTeacherState.students.length === 12) {
       lessonState = Object.assign(lessonState, savedTeacherState);
+      lessonState.tasks = sanitizeTasks(lessonState.tasks);
       lessonState.students.forEach(s => {
         s.online = false;
         if (typeof s.completed !== "boolean") s.completed = false;
@@ -1125,6 +1163,7 @@
     let selectedChipStudentId = null;
     let spinTimer = null;
     let reconnectTimer = null;
+    let viewingVariantNum = 1;
 
     let audioCtx = null;
     function playTick(freq = 520, duration = 0.03) {
@@ -1274,7 +1313,7 @@
         conn.on("data", (msg) => handleTeacherMessage(conn, msg));
         conn.on("close", () => {
           if (conn._studentId) {
-            const st = lessonState.students.find(s => s.id === conn._studentId);
+            const st = lessonState.students.find(s => Number(s.id) === Number(conn._studentId));
             if (st) st.online = false;
             delete teacherConnections[conn._studentId];
             renderTeacherDashboard();
@@ -1294,7 +1333,7 @@
       if (msg.type === "JOIN_STUDENT") {
         let student = null;
         if (msg.studentId) {
-          student = lessonState.students.find(s => s.id === msg.studentId);
+          student = lessonState.students.find(s => Number(s.id) === Number(msg.studentId));
         }
         if (!student && msg.typedName) {
           const query = msg.typedName.trim().toLowerCase();
@@ -1325,15 +1364,16 @@
       }
 
       if (msg.type === "CLAIM_VARIANT") {
-        const { studentId, variantNum } = msg;
+        const studentId = Number(msg.studentId);
+        const variantNum = Number(msg.variantNum);
         if (lessonState.isSpinning) return;
-        if (lessonState.activeWinnerId !== studentId) return;
+        if (Number(lessonState.activeWinnerId) !== studentId) return;
 
-        const student = lessonState.students.find(s => s.id === studentId);
+        const student = lessonState.students.find(s => Number(s.id) === studentId);
         if (!student) return;
 
         const alreadyClaimed = lessonState.students.some(
-          s => s.variant === variantNum && s.cycle === lessonState.allVariantsCycle
+          s => Number(s.variant) === variantNum && s.cycle === lessonState.allVariantsCycle
         );
         if (alreadyClaimed) {
           conn.send({ type: "TOAST", message: "Цей варіант щойно обрали! Оберіть інший." });
@@ -1364,13 +1404,13 @@
       }
 
       if (msg.type === "FINISH_TASK") {
-        const { studentId } = msg;
+        const studentId = Number(msg.studentId);
         if (lessonState.isSpinning) return;
-        const student = lessonState.students.find(s => s.id === studentId);
+        const student = lessonState.students.find(s => Number(s.id) === studentId);
         if (!student || student.variant === null) return;
 
         student.completed = true;
-        if (lessonState.solvingStudentId === student.id) {
+        if (Number(lessonState.solvingStudentId) === Number(student.id)) {
           lessonState.solvingStudentId = null;
         }
 
@@ -1394,11 +1434,12 @@
       }
 
       if (msg.type === "PICK_NEXT_STUDENT") {
-        const { fromStudentId, nextStudentId } = msg;
+        const fromStudentId = Number(msg.fromStudentId);
+        const nextStudentId = msg.nextStudentId ? Number(msg.nextStudentId) : null;
         if (lessonState.isSpinning) return;
-        if (lessonState.pickingNextStudentId !== fromStudentId) return;
+        if (Number(lessonState.pickingNextStudentId) !== fromStudentId) return;
 
-        const fromStudent = lessonState.students.find(s => s.id === fromStudentId);
+        const fromStudent = lessonState.students.find(s => Number(s.id) === fromStudentId);
         const remaining = lessonState.students.filter(s => !s.drawn);
 
         if (remaining.length === 0) {
@@ -1411,7 +1452,7 @@
 
         let nextStudent = null;
         if (nextStudentId) {
-          nextStudent = remaining.find(s => s.id === nextStudentId);
+          nextStudent = remaining.find(s => Number(s.id) === nextStudentId);
         }
         if (!nextStudent) {
           nextStudent = remaining[Math.floor(Math.random() * remaining.length)];
@@ -1478,7 +1519,7 @@
     function getPublicState() {
       return {
         students: lessonState.students,
-        tasks: lessonState.tasks,
+        tasks: sanitizeTasks(lessonState.tasks),
         activeWinnerId: lessonState.activeWinnerId,
         solvingStudentId: lessonState.solvingStudentId,
         pickingNextStudentId: lessonState.pickingNextStudentId,
@@ -1511,8 +1552,8 @@
       if (lessonState.isSpinning) return;
 
       if (lessonState.solvingStudentId || lessonState.pickingNextStudentId) {
-        const busyId = lessonState.solvingStudentId || lessonState.pickingNextStudentId;
-        const busySt = lessonState.students.find(s => s.id === busyId);
+        const busyId = Number(lessonState.solvingStudentId || lessonState.pickingNextStudentId);
+        const busySt = lessonState.students.find(s => Number(s.id) === busyId);
         if (busySt) {
           const ok = confirm(
             `Зараз хід у учня: ${busySt.name}.\nПозначити його завдання як виконане та запустити вибір наступного учня?`
@@ -1545,11 +1586,11 @@
 
     function teacherHandTurnTo(studentId) {
       if (lessonState.isSpinning) return;
-      const target = lessonState.students.find(s => s.id === studentId);
+      const target = lessonState.students.find(s => Number(s.id) === Number(studentId));
       if (!target) return;
 
       if (lessonState.solvingStudentId) {
-        const prev = lessonState.students.find(s => s.id === lessonState.solvingStudentId);
+        const prev = lessonState.students.find(s => Number(s.id) === Number(lessonState.solvingStudentId));
         if (prev) prev.completed = true;
       }
       launchTurnForStudent(target, "Вчитель");
@@ -1589,6 +1630,30 @@
       nextStep();
     }
 
+    function openVariantModal(variantNum, isTeacherMode) {
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const taskObj = tasks.find(t => Number(t.num) === Number(variantNum));
+      if (!taskObj) return;
+
+      viewingVariantNum = taskObj.num;
+      document.getElementById("viewTaskModalTitle").textContent = `Варіант №${taskObj.num}`;
+
+      const owner = lessonState.students.find(
+        s => Number(s.variant) === Number(taskObj.num) && s.cycle === lessonState.allVariantsCycle
+      );
+      const ownerEl = document.getElementById("viewTaskModalOwner");
+      ownerEl.textContent = owner ? `Виконує: ${owner.name}` : "Статус: Вільний варіант";
+
+      document.getElementById("viewTaskModalBody").textContent = taskObj.text;
+      document.getElementById("viewTaskEditBtn").style.display = isTeacherMode ? "inline-flex" : "none";
+      document.getElementById("modalViewTask").classList.add("active");
+    }
+
+    function editFromViewModal() {
+      closeModal("modalViewTask");
+      openEditTasksModal(viewingVariantNum);
+    }
+
     function renderTeacherDashboard() {
       const onlineCount = lessonState.students.filter(s => s.online).length;
       document.getElementById("teacherOnlineCount").textContent = onlineCount;
@@ -1609,17 +1674,17 @@
         let itemClass = "roster-item";
         if (s.online) itemClass += " online";
         if (s.completed) itemClass += " done";
-        else if (lessonState.pickingNextStudentId === s.id) itemClass += " picking";
-        else if (lessonState.solvingStudentId === s.id) itemClass += " solving";
+        else if (Number(lessonState.pickingNextStudentId) === Number(s.id)) itemClass += " picking";
+        else if (Number(lessonState.solvingStudentId) === Number(s.id)) itemClass += " solving";
 
         let badgeHtml = `<span class="badge">Очікує</span>`;
-        if (lessonState.pickingNextStudentId === s.id) {
+        if (Number(lessonState.pickingNextStudentId) === Number(s.id)) {
           badgeHtml = `<span class="badge purple">Обирає наступного...</span>`;
         } else if (s.completed && s.variant !== null) {
           badgeHtml = `<span class="badge green">Виконав (В-${s.variant})</span>`;
-        } else if (lessonState.solvingStudentId === s.id && s.variant !== null) {
+        } else if (Number(lessonState.solvingStudentId) === Number(s.id) && s.variant !== null) {
           badgeHtml = `<span class="badge blue">Виконує В-${s.variant}</span>`;
-        } else if (lessonState.activeWinnerId === s.id) {
+        } else if (Number(lessonState.activeWinnerId) === Number(s.id)) {
           badgeHtml = `<span class="badge amber">Обирає варіант...</span>`;
         } else if (s.drawn) {
           badgeHtml = `<span class="badge amber">Випав</span>`;
@@ -1641,15 +1706,16 @@
         `;
       }).join("");
 
+      const tasks = sanitizeTasks(lessonState.tasks);
       const vGrid = document.getElementById("teacherVariantsGrid");
-      vGrid.innerHTML = lessonState.tasks.map(t => {
+      vGrid.innerHTML = tasks.map(t => {
         const owner = lessonState.students.find(
-          s => s.variant === t.num && s.cycle === lessonState.allVariantsCycle
+          s => Number(s.variant) === Number(t.num) && s.cycle === lessonState.allVariantsCycle
         );
         return `
-          <div class="variant-card ${owner ? "claimed" : ""}">
+          <div class="variant-card ${owner ? "claimed" : ""}" onclick="openVariantModal(${t.num}, true)">
             <div class="v-num">Варіант ${t.num}</div>
-            <div class="v-status">${owner ? `🔒 ${owner.name}` : "Вільний"}</div>
+            <div class="v-status">${owner ? `🔒 ${owner.name}` : "👁 Відкрити завдання"}</div>
           </div>
         `;
       }).join("");
@@ -1733,19 +1799,30 @@
       showToast("Список 12 учнів оновлено!");
     }
 
-    function openEditTasksModal() {
+    function openEditTasksModal(focusNum) {
+      const tasks = sanitizeTasks(lessonState.tasks);
       const box = document.getElementById("tasksEditorContainer");
-      box.innerHTML = lessonState.tasks.map(t => `
+      box.innerHTML = tasks.map(t => `
         <div style="margin-bottom:10px;">
           <label class="field-label">Варіант №${t.num}</label>
           <textarea id="taskEdit_${t.num}" rows="4">${t.text}</textarea>
         </div>
       `).join("");
       document.getElementById("modalEditTasks").classList.add("active");
+      if (focusNum) {
+        setTimeout(() => {
+          const el = document.getElementById(`taskEdit_${focusNum}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.focus();
+          }
+        }, 120);
+      }
     }
 
     function saveTasksList() {
-      lessonState.tasks = lessonState.tasks.map(t => ({
+      const tasks = sanitizeTasks(lessonState.tasks);
+      lessonState.tasks = tasks.map(t => ({
         num: t.num,
         text: document.getElementById(`taskEdit_${t.num}`).value.trim() || `Варіант №${t.num}`
       }));
@@ -1777,11 +1854,12 @@
     }
 
     function exportResultsCSV() {
+      const tasks = sanitizeTasks(lessonState.tasks);
       const rows = [
         ["№", "Прізвище та ім'я учня", "Обраний варіант", "Статус", "Кому передав хід", "Текст завдання"].join(";")
       ];
       lessonState.students.forEach(s => {
-        const taskObj = lessonState.tasks.find(t => t.num === s.variant);
+        const taskObj = tasks.find(t => Number(t.num) === Number(s.variant));
         rows.push([
           s.id,
           `"${s.name.replace(/"/g, '""')}"`,
@@ -1910,8 +1988,9 @@
       }
 
       if (msg.type === "JOIN_OK") {
-        myStudentId = msg.studentId;
+        myStudentId = Number(msg.studentId);
         lessonState = msg.state;
+        lessonState.tasks = sanitizeTasks(lessonState.tasks);
         setConnectionStatus("online", "На уроці (онлайн)");
         document.getElementById("topbarRoleInfo").textContent = `Учень: ${msg.studentName}`;
         showScreen("screenStudentRoom");
@@ -1921,6 +2000,7 @@
 
       if (msg.type === "SYNC_STATE") {
         lessonState = msg.state;
+        lessonState.tasks = sanitizeTasks(lessonState.tasks);
         if (!lessonState.isSpinning) {
           renderStudentView();
         }
@@ -1929,7 +2009,7 @@
 
       if (msg.type === "START_SPIN") {
         lessonState.isSpinning = true;
-        lessonState.activeWinnerId = msg.winnerId;
+        lessonState.activeWinnerId = Number(msg.winnerId);
         lessonState.pickingNextStudentId = null;
 
         runFlipAnimation({
@@ -1952,17 +2032,18 @@
     }
 
     function renderStudentView() {
-      const me = lessonState.students.find(s => s.id === myStudentId);
-      const activeWinner = lessonState.students.find(s => s.id === lessonState.activeWinnerId);
-      const solvingStudent = lessonState.students.find(s => s.id === lessonState.solvingStudentId);
-      const pickingStudent = lessonState.students.find(s => s.id === lessonState.pickingNextStudentId);
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      const activeWinner = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+      const solvingStudent = lessonState.students.find(s => Number(s.id) === Number(lessonState.solvingStudentId));
+      const pickingStudent = lessonState.students.find(s => Number(s.id) === Number(lessonState.pickingNextStudentId));
 
-      const isMyTurnToPickVariant = (lessonState.activeWinnerId === myStudentId);
-      const isMyTurnToPickNext = (lessonState.pickingNextStudentId === myStudentId);
+      const isMyTurnToPickVariant = (Number(lessonState.activeWinnerId) === Number(myStudentId));
+      const isMyTurnToPickNext = (Number(lessonState.pickingNextStudentId) === Number(myStudentId));
 
       const relayBox = document.getElementById("studentRelayPickerBox");
       if (isMyTurnToPickNext) {
-        const remaining = lessonState.students.filter(s => !s.drawn && s.id !== myStudentId);
+        const remaining = lessonState.students.filter(s => !s.drawn && Number(s.id) !== Number(myStudentId));
         if (remaining.length > 0) {
           relayBox.style.display = "block";
           const candGrid = document.getElementById("studentRelayCandidatesGrid");
@@ -1982,7 +2063,7 @@
       const myTaskBox = document.getElementById("studentMyTaskBox");
       const finishArea = document.getElementById("studentFinishActionArea");
       if (me && me.variant !== null) {
-        const taskObj = lessonState.tasks.find(t => t.num === me.variant);
+        const taskObj = tasks.find(t => Number(t.num) === Number(me.variant));
         myTaskBox.style.display = "block";
         document.getElementById("studentMyTaskTitle").textContent = me.completed
           ? `✅ Виконано • Варіант №${me.variant}`
@@ -2029,7 +2110,7 @@
       } else if (solvingStudent) {
         winEl.classList.add("winner");
         textEl.textContent = `${solvingStudent.name} → Варіант №${solvingStudent.variant}`;
-        if (solvingStudent.id === myStudentId) {
+        if (Number(solvingStudent.id) === Number(myStudentId)) {
           labelEl.textContent = "✍️ ТИ ВИКОНУЄШ ЗАВДАННЯ";
           subEl.innerHTML = "Розв’яжи приклади в зошиті та натисни <strong>«✅ Завдання виконано»</strong>!";
         } else {
@@ -2061,11 +2142,11 @@
       }
 
       const gridEl = document.getElementById("studentVariantsGrid");
-      gridEl.innerHTML = lessonState.tasks.map(t => {
+      gridEl.innerHTML = tasks.map(t => {
         const owner = lessonState.students.find(
-          s => s.variant === t.num && s.cycle === lessonState.allVariantsCycle
+          s => Number(s.variant) === Number(t.num) && s.cycle === lessonState.allVariantsCycle
         );
-        const isMine = me && me.variant === t.num;
+        const isMine = me && Number(me.variant) === Number(t.num);
         const canSelect = isMyTurnToPickVariant && !owner;
 
         let cardClass = "variant-card";
@@ -2082,7 +2163,7 @@
         }
 
         return `
-          <div class="${cardClass}" ${canSelect ? `onclick="studentPickVariant(${t.num})"` : ""}>
+          <div class="${cardClass}" onclick="studentClickVariantCard(${t.num})">
             <div class="v-num">Варіант ${t.num}</div>
             <div class="v-status">${statusText}</div>
           </div>
@@ -2090,16 +2171,63 @@
       }).join("");
     }
 
+    function studentClickVariantCard(variantNum) {
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      const owner = lessonState.students.find(
+        s => Number(s.variant) === Number(variantNum) && s.cycle === lessonState.allVariantsCycle
+      );
+      const isMine = me && Number(me.variant) === Number(variantNum);
+      const isMyTurnToPickVariant = (Number(lessonState.activeWinnerId) === Number(myStudentId));
+
+      if (isMine) {
+        openVariantModal(variantNum, false);
+        return;
+      }
+
+      if (isMyTurnToPickVariant && !owner) {
+        studentPickVariant(variantNum);
+        return;
+      }
+
+      if (owner) {
+        showToast(`Варіант №${variantNum} уже обрав(ла) ${owner.name}.`);
+        return;
+      }
+
+      const activeWinner = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+      if (activeWinner) {
+        showToast(`Зараз варіант обирає ${activeWinner.name}. Дочекайся своєї черги!`);
+      } else {
+        showToast("Зачекай, поки тобі передадуть хід!");
+      }
+    }
+
     function studentPickVariant(variantNum) {
-      if (lessonState.activeWinnerId !== myStudentId) return;
+      if (Number(lessonState.activeWinnerId) !== Number(myStudentId)) return;
       if (!studentConn || !studentConn.open) {
         showToast("Немає зв'язку з вчителем. Зачекайте секунду...");
         return;
       }
+
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      if (me) {
+        me.variant = Number(variantNum);
+        me.cycle = lessonState.allVariantsCycle;
+        me.completed = false;
+      }
+      lessonState.activeWinnerId = null;
+      lessonState.solvingStudentId = myStudentId;
+      renderStudentView();
+
+      const taskBox = document.getElementById("studentMyTaskBox");
+      if (taskBox) {
+        taskBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
       studentConn.send({
         type: "CLAIM_VARIANT",
         studentId: myStudentId,
-        variantNum: variantNum
+        variantNum: Number(variantNum)
       });
       playWinChime();
     }
@@ -2118,7 +2246,7 @@
     }
 
     function studentPickNext(nextStudentId) {
-      if (lessonState.pickingNextStudentId !== myStudentId) return;
+      if (Number(lessonState.pickingNextStudentId) !== Number(myStudentId)) return;
       if (!studentConn || !studentConn.open) {
         showToast("Немає зв'язку з вчителем. Зачекайте секунду...");
         return;
