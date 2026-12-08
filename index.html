@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Інтерактивне жеребкування — 7-7 клас (12 учнів / 10 варіантів)</title>
-  <!-- PeerJS для миттєвої синхронізації між телефонами учнів та вчителем без сервера -->
+  <title>Інтерактивна естафета — 7-7 клас (12 учнів / 10 варіантів)</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -42,7 +41,6 @@
       flex-direction: column;
     }
 
-    /* Top Header */
     .topbar {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
       color: #ffffff;
@@ -98,7 +96,6 @@
       background: #f87171;
     }
 
-    /* Main Container */
     .container {
       width: 100%;
       max-width: 760px;
@@ -132,7 +129,7 @@
 
     h2 {
       font-size: 1.15rem;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
       color: #0f172a;
     }
 
@@ -143,12 +140,11 @@
       margin-bottom: 14px;
     }
 
-    /* Role Selection Cards */
     .role-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-top: 10px;
+      margin-top: 6px;
     }
 
     @media (max-width: 520px) {
@@ -161,7 +157,7 @@
       background: #ffffff;
       border: 2px solid #cbd5e1;
       border-radius: 16px;
-      padding: 22px 16px;
+      padding: 24px 16px;
       text-align: center;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -198,7 +194,6 @@
       color: var(--muted);
     }
 
-    /* Form Elements */
     label.field-label {
       display: block;
       font-size: 0.82rem;
@@ -320,7 +315,6 @@
       border-radius: 7px;
     }
 
-    /* Student Name Quick Chips */
     .name-suggestions {
       display: flex;
       flex-wrap: wrap;
@@ -352,7 +346,6 @@
       border-color: var(--primary);
     }
 
-    /* Flipping Roulette Drum ("Перелистується вибір") */
     .roulette-box {
       background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
@@ -429,7 +422,6 @@
       line-height: 1.4;
     }
 
-    /* Relay Picker Card (Учень обирає наступного після виконаного завдання) */
     .relay-picker-box {
       background: var(--purple-soft);
       border: 2.5px solid var(--purple);
@@ -499,7 +491,6 @@
       color: #ffffff;
     }
 
-    /* 10 Variants Grid */
     .variants-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -578,7 +569,6 @@
       word-break: break-word;
     }
 
-    /* Task Detail Box */
     .my-task-box {
       background: #f0fdf4;
       border: 2px solid #16a34a;
@@ -604,7 +594,6 @@
       padding: 12px;
     }
 
-    /* Teacher Dashboard Roster */
     .room-banner {
       background: #eff6ff;
       border: 1.5px dashed #3b82f6;
@@ -720,7 +709,6 @@
       color: #92400e;
     }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -813,20 +801,16 @@
 
   <main class="container">
 
-    <!-- ЕКРАН 1: Вибір ролі (Вчитель / Учень) -->
     <section class="screen active" id="screenRole">
       <div class="card">
         <h2>Хто заходить на сайт?</h2>
-        <p class="desc">
-          Вчитель запускає першого учня кнопкою «Старт». Далі кожен учень обирає варіант, виконує завдання і сам передає хід наступному однокласнику!
-        </p>
         <div class="role-grid">
-          <button class="role-btn" onclick="chooseRole('student')">
+          <button type="button" class="role-btn" onclick="chooseRole('student')">
             <span class="role-icon">📱</span>
             <span class="role-name">Я — Учень</span>
             <span class="role-hint">Ввести своє прізвище та брати участь</span>
           </button>
-          <button class="role-btn teacher" onclick="chooseRole('teacher')">
+          <button type="button" class="role-btn teacher" onclick="chooseRole('teacher')">
             <span class="role-icon">🎓</span>
             <span class="role-name">Я — Вчитель</span>
             <span class="role-hint">Керувати списком та естафетою</span>
@@ -835,14 +819,12 @@
       </div>
     </section>
 
-    <!-- ЕКРАН 2А: Вхід учня (Код кімнати + Прізвище) -->
     <section class="screen" id="screenStudentLogin">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h2>Вхід учня</h2>
-          <button class="btn btn-outline btn-sm" onclick="backToRoles()">← Назад</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="backToRoles()">← Назад</button>
         </div>
-        <p class="desc">Введіть код уроку від вчителя та напишіть або оберіть своє прізвище зі списку.</p>
 
         <div style="margin-bottom: 14px;">
           <label class="field-label" for="studentRoomInput">Код уроку (4 цифри)</label>
@@ -863,63 +845,49 @@
 
         <div class="error-text" id="studentLoginError"></div>
 
-        <button class="btn btn-primary" onclick="joinAsStudent()">Увійти на урок →</button>
+        <button type="button" class="btn btn-primary" onclick="joinAsStudent()">Увійти на урок →</button>
       </div>
     </section>
 
-    <!-- ЕКРАН 2Б: Вхід вчителя -->
     <section class="screen" id="screenTeacherLogin">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h2>Вхід для вчителя</h2>
-          <button class="btn btn-outline btn-sm" onclick="backToRoles()">← Назад</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="backToRoles()">← Назад</button>
         </div>
-        <p class="desc">
-          Введіть код вчителя, щоб відкрити панель керування уроком, списком 12 учнів та запуском естафети.
-        </p>
 
         <div style="margin-bottom: 12px;">
           <label class="field-label" for="teacherPinInput">Код вчителя</label>
-          <input type="password" id="teacherPinInput" inputmode="numeric" placeholder="Введіть код (стандартний: 7777)" />
-          <div style="font-size:0.78rem; color:#64748b; margin-top:5px;">
-            Підказка для вчителя: стандартний код <strong>7777</strong> (його можна змінити в налаштуваннях).
-          </div>
+          <input type="password" id="teacherPinInput" inputmode="numeric" placeholder="Введіть PIN-код" />
         </div>
 
-        <div class="error-text" id="teacherLoginError">Невірний код вчителя. Спробуйте ще раз (стандартний: 7777).</div>
+        <div class="error-text" id="teacherLoginError">Невірний код вчителя. Спробуйте ще раз.</div>
 
-        <button class="btn btn-accent" onclick="loginAsTeacher()">Відкрити панель вчителя →</button>
+        <button type="button" class="btn btn-accent" onclick="loginAsTeacher()">Відкрити панель вчителя →</button>
       </div>
     </section>
 
-    <!-- ЕКРАН 3А: Робочий екран УЧНЯ -->
     <section class="screen" id="screenStudentRoom">
-      <!-- Блок вибору наступного учня (з'являється після того, як учень натиснув "Завдання виконано") -->
       <div class="relay-picker-box" id="studentRelayPickerBox" style="display:none;">
         <h3>🤝 Ти виконав(ла) завдання! Обери наступного учня:</h3>
-        <p style="font-size:0.86rem; color:#4c1d95; line-height:1.4;">
-          Натисни на прізвище однокласника, якому передаєш хід, або запусти випадковий вибір:
-        </p>
         <div style="margin-top:10px;">
-          <button class="btn btn-purple btn-sm" onclick="studentPickNext(null)">
+          <button type="button" class="btn btn-purple btn-sm" onclick="studentPickNext(null)">
             🎲 Обрати випадково (рулетка)
           </button>
         </div>
         <div class="relay-candidates-grid" id="studentRelayCandidatesGrid"></div>
       </div>
 
-      <!-- Закріплене завдання учня, якщо він вже обрав варіант -->
       <div class="my-task-box" id="studentMyTaskBox" style="display:none;">
         <h3 id="studentMyTaskTitle">✅ Твій обраний варіант: Варіант №1</h3>
         <div class="my-task-content" id="studentMyTaskText"></div>
         <div id="studentFinishActionArea" style="margin-top:12px;">
-          <button class="btn btn-start" onclick="studentFinishTask()">
+          <button type="button" class="btn btn-start" onclick="studentFinishTask()">
             ✅ Завдання виконано — обрати наступного
           </button>
         </div>
       </div>
 
-      <!-- Барабан перелистування вибору -->
       <div class="roulette-box" style="margin-top: 12px;">
         <div class="roulette-label" id="studentRouletteLabel">Очікування запуску вчителем</div>
         <div class="roulette-window" id="studentRouletteWindow">
@@ -930,7 +898,6 @@
         </div>
       </div>
 
-      <!-- Сітка 10 варіантів завдань -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2>10 варіантів завдань</h2>
@@ -943,25 +910,22 @@
       </div>
 
       <div style="text-align:center; margin-top:8px;">
-        <button class="btn btn-outline btn-sm" onclick="leaveStudentRoom()">Змінити прізвище / вийти</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="leaveStudentRoom()">Змінити прізвище / вийти</button>
       </div>
     </section>
 
-    <!-- ЕКРАН 3Б: Робочий екран ВЧИТЕЛЯ -->
     <section class="screen" id="screenTeacherRoom">
-      <!-- Код кімнати та посилання для учнів -->
       <div class="room-banner">
         <div>
           <div style="font-size:0.76rem; font-weight:700; color:#1e40af; text-transform:uppercase;">Код уроку для учнів</div>
           <div class="room-code-big" id="teacherRoomCodeDisplay">----</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn btn-primary btn-sm" onclick="copyInviteLink()">🔗 Посилання для учнів</button>
-          <button class="btn btn-outline btn-sm" onclick="newRoomCode()">Новий код</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyInviteLink()">🔗 Посилання для учнів</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="newRoomCode()">Новий код</button>
         </div>
       </div>
 
-      <!-- Барабан + Кнопка СТАРТ -->
       <div class="roulette-box">
         <div class="roulette-label" id="teacherRouletteLabel">Естафета 7-7 класу</div>
         <div class="roulette-window" id="teacherRouletteWindow">
@@ -971,7 +935,7 @@
           Підключено учнів: <strong id="teacherOnlineCount">0</strong> із 12
         </div>
         <div style="margin-top: 14px;">
-          <button class="btn btn-start" id="btnTeacherStart" onclick="teacherStartDraw()">
+          <button type="button" class="btn btn-start" id="btnTeacherStart" onclick="teacherStartDraw()">
             🎲 СТАРТ (випадковий вибір)
           </button>
         </div>
@@ -983,80 +947,70 @@
         </div>
       </div>
 
-      <!-- Список 12 учнів -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>Список учнів (12)</h2>
-          <button class="btn btn-outline btn-sm" onclick="openEditStudentsModal()">✏️ Редагувати список</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditStudentsModal()">✏️ Редагувати список</button>
         </div>
-        <p class="desc" style="margin-bottom:8px;">
-          Після виконання завдання учень сам обирає наступного. За потреби вчитель може передати хід вручну:
-        </p>
         <div class="roster-list" id="teacherRosterList"></div>
       </div>
 
-      <!-- 10 варіантів завдань -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>Варіанти завдань (10)</h2>
-          <button class="btn btn-outline btn-sm" onclick="openEditTasksModal()">📝 Тексти 10 завдань</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditTasksModal()">📝 Тексти 10 завдань</button>
         </div>
         <div class="variants-grid" id="teacherVariantsGrid"></div>
 
         <div class="toolbar-row" style="margin-top:14px;">
-          <button class="btn btn-outline btn-sm" onclick="teacherResetRound()">🔄 Скинути вибір (новий урок)</button>
-          <button class="btn btn-outline btn-sm" onclick="exportResultsCSV()">📥 Завантажити результати (CSV)</button>
-          <button class="btn btn-outline btn-sm" onclick="openChangePinModal()">🔑 Змінити PIN вчителя</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="teacherResetRound()">🔄 Скинути вибір (новий урок)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportResultsCSV()">📥 Завантажити результати (CSV)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openChangePinModal()">🔑 Змінити PIN вчителя</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Модальне вікно: Редагування списку 12 учнів -->
   <div class="modal-backdrop" id="modalEditStudents">
     <div class="modal">
       <div class="modal-header">
         <h2>Редагувати список 12 учнів</h2>
-        <button class="close-btn" onclick="closeModal('modalEditStudents')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('modalEditStudents')">&times;</button>
       </div>
-      <p class="desc">Введіть по одному прізвищу та імені в кожному рядку (рівно 12 учнів):</p>
       <textarea id="textareaStudents" rows="12" style="line-height:1.5; font-size:0.92rem;"></textarea>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-outline" onclick="closeModal('modalEditStudents')">Скасувати</button>
-        <button class="btn btn-primary" onclick="saveStudentsList()">Зберегти список</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalEditStudents')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveStudentsList()">Зберегти список</button>
       </div>
     </div>
   </div>
 
-  <!-- Модальне вікно: Редагування 10 завдань -->
   <div class="modal-backdrop" id="modalEditTasks">
     <div class="modal">
       <div class="modal-header">
         <h2>Умови 10 варіантів завдань</h2>
-        <button class="close-btn" onclick="closeModal('modalEditTasks')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('modalEditTasks')">&times;</button>
       </div>
-      <p class="desc">Цей текст побачить учень на своєму телефоні одразу після вибору варіанта:</p>
       <div id="tasksEditorContainer"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-outline" onclick="closeModal('modalEditTasks')">Скасувати</button>
-        <button class="btn btn-primary" onclick="saveTasksList()">Зберегти завдання</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalEditTasks')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveTasksList()">Зберегти завдання</button>
       </div>
     </div>
   </div>
 
-  <!-- Модальне вікно: Зміна PIN вчителя -->
   <div class="modal-backdrop" id="modalChangePin">
     <div class="modal">
       <div class="modal-header">
         <h2>Змінити код (PIN) вчителя</h2>
-        <button class="close-btn" onclick="closeModal('modalChangePin')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('modalChangePin')">&times;</button>
       </div>
       <label class="field-label">Новий код вчителя (мінімум 4 символи)</label>
       <input type="text" id="newPinInput" placeholder="Наприклад: 2026" />
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-outline" onclick="closeModal('modalChangePin')">Скасувати</button>
-        <button class="btn btn-primary" onclick="saveNewPin()">Зберегти код</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalChangePin')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewPin()">Зберегти код</button>
       </div>
     </div>
   </div>
@@ -1064,9 +1018,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================
-    // 1. БАЗОВІ ДАНІ (12 УЧНІВ ТА 10 ВАРІАНТІВ ЗАВДАНЬ)
-    // =========================================================
     const DEFAULT_STUDENTS = [
       "Антонюк Валерій Віленович",
       "Баранчук Назар Володимирович",
@@ -1085,83 +1036,43 @@
     const DEFAULT_TASKS = [
       {
         num: 1,
-        text: "Виконайте множення:
-1) (x + 4)(x − 7)
-2) (2x − 3)(3x + 1)
-3) (x − 2)(x² + 3x − 5)
-4) (x + 2)(x − 3) + (x + 4)(x − 1)"
+        text: "Виконайте множення:\n1) (x + 4)(x − 7)\n2) (2x − 3)(3x + 1)\n3) (x − 2)(x² + 3x − 5)\n4) (x + 2)(x − 3) + (x + 4)(x − 1)"
       },
       {
         num: 2,
-        text: "Виконайте множення:
-1) (a − 5)(a + 8)
-2) (3a + 2)(2a − 5)
-3) (a + 3)(a² − 4a + 2)
-4) (a − 1)(a + 6) − (a − 2)(a + 3)"
+        text: "Виконайте множення:\n1) (a − 5)(a + 8)\n2) (3a + 2)(2a − 5)\n3) (a + 3)(a² − 4a + 2)\n4) (a − 1)(a + 6) − (a − 2)(a + 3)"
       },
       {
         num: 3,
-        text: "Виконайте множення:
-1) (y + 6)(y − 3)
-2) (4y − 1)(2y + 3)
-3) (y − 4)(y² + 2y + 5)
-4) (y + 3)(y − 5) + (y − 2)(y + 4)"
+        text: "Виконайте множення:\n1) (y + 6)(y − 3)\n2) (4y − 1)(2y + 3)\n3) (y − 4)(y² + 2y + 5)\n4) (y + 3)(y − 5) + (y − 2)(y + 4)"
       },
       {
         num: 4,
-        text: "Виконайте множення:
-1) (b − 8)(b + 2)
-2) (2b + 5)(3b − 4)
-3) (b + 2)(b² − 5b + 3)
-4) (b + 4)(b − 2) − (b − 3)(b + 1)"
+        text: "Виконайте множення:\n1) (b − 8)(b + 2)\n2) (2b + 5)(3b − 4)\n3) (b + 2)(b² − 5b + 3)\n4) (b + 4)(b − 2) − (b − 3)(b + 1)"
       },
       {
         num: 5,
-        text: "Виконайте множення:
-1) (m + 9)(m − 4)
-2) (3m − 4)(2m + 3)
-3) (m − 3)(m² + 4m − 1)
-4) (m − 5)(m + 2) + (m + 1)(m − 6)"
+        text: "Виконайте множення:\n1) (m + 9)(m − 4)\n2) (3m − 4)(2m + 3)\n3) (m − 3)(m² + 4m − 1)\n4) (m − 5)(m + 2) + (m + 1)(m − 6)"
       },
       {
         num: 6,
-        text: "Виконайте множення:
-1) (n − 7)(n + 5)
-2) (5n + 1)(2n − 3)
-3) (n + 4)(n² − 3n − 2)
-4) (n + 6)(n − 1) − (n + 2)(n − 4)"
+        text: "Виконайте множення:\n1) (n − 7)(n + 5)\n2) (5n + 1)(2n − 3)\n3) (n + 4)(n² − 3n − 2)\n4) (n + 6)(n − 1) − (n + 2)(n − 4)"
       },
       {
         num: 7,
-        text: "Виконайте множення:
-1) (c + 3)(c − 9)
-2) (2c − 7)(3c + 2)
-3) (c − 5)(c² + 2c − 4)
-4) (c − 4)(c + 3) + (c + 5)(c − 2)"
+        text: "Виконайте множення:\n1) (c + 3)(c − 9)\n2) (2c − 7)(3c + 2)\n3) (c − 5)(c² + 2c − 4)\n4) (c − 4)(c + 3) + (c + 5)(c − 2)"
       },
       {
         num: 8,
-        text: "Виконайте множення:
-1) (p − 6)(p + 9)
-2) (4p + 3)(2p − 1)
-3) (p + 5)(p² − 2p + 4)
-4) (p + 1)(p − 7) − (p − 4)(p + 2)"
+        text: "Виконайте множення:\n1) (p − 6)(p + 9)\n2) (4p + 3)(2p − 1)\n3) (p + 5)(p² − 2p + 4)\n4) (p + 1)(p − 7) − (p − 4)(p + 2)"
       },
       {
         num: 9,
-        text: "Виконайте множення:
-1) (k + 7)(k − 2)
-2) (3k − 5)(2k + 1)
-3) (k − 1)(k² + 5k − 6)
-4) (k − 3)(k + 7) + (k − 4)(k + 2)"
+        text: "Виконайте множення:\n1) (k + 7)(k − 2)\n2) (3k − 5)(2k + 1)\n3) (k − 1)(k² + 5k − 6)\n4) (k − 3)(k + 7) + (k − 4)(k + 2)"
       },
       {
         num: 10,
-        text: "Виконайте множення:
-1) (t − 9)(t + 4)
-2) (2t + 3)(5t − 2)
-3) (t + 6)(t² − 4t + 1)
-4) (t + 5)(t − 3) − (t − 1)(t + 6)"
+        text: "Виконайте множення:\n1) (t − 9)(t + 4)\n2) (2t + 3)(5t − 2)\n3) (t + 6)(t² − 4t + 1)\n4) (t + 5)(t − 3) − (t − 1)(t + 6)"
       }
     ];
 
@@ -1173,7 +1084,6 @@
       state: "lesson7_state_v5"
     };
 
-    // Стан уроку (зберігається у вчителя та синхронізується на всі телефони)
     let lessonState = {
       students: loadJSON(LS_KEYS.students, DEFAULT_STUDENTS).map((name, idx) => ({
         id: idx + 1,
@@ -1186,17 +1096,16 @@
         pickedNextName: null
       })),
       tasks: loadJSON(LS_KEYS.tasks, DEFAULT_TASKS),
-      activeWinnerId: null,       // ID учня, який зараз обирає варіант (1..10)
-      solvingStudentId: null,     // ID учня, який обрав варіант і зараз виконує завдання
-      pickingNextStudentId: null, // ID учня, який виконав завдання і зараз обирає наступного
-      lastBannerTitle: null,      // Заголовок статусу для рулетки
-      lastBannerText: null,       // Основний текст у вікні рулетки
-      lastBannerSub: null,        // Підзаголовок у вікні рулетки
-      isSpinning: false,          // Чи триває зараз анімація перелистування
-      allVariantsCycle: 1         // Коли всі 10 варіантів розібрані, 11-й та 12-й учні можуть обрати повторно
+      activeWinnerId: null,
+      solvingStudentId: null,
+      pickingNextStudentId: null,
+      lastBannerTitle: null,
+      lastBannerText: null,
+      lastBannerSub: null,
+      isSpinning: false,
+      allVariantsCycle: 1
     };
 
-    // Відновлення збереженого прогресу вчителя, якщо сторінку оновили
     const savedTeacherState = loadJSON(LS_KEYS.state, null);
     if (savedTeacherState && Array.isArray(savedTeacherState.students) && savedTeacherState.students.length === 12) {
       lessonState = Object.assign(lessonState, savedTeacherState);
@@ -1207,17 +1116,16 @@
       lessonState.isSpinning = false;
     }
 
-    let currentRole = null; // 'teacher' | 'student'
+    let currentRole = null;
     let peer = null;
     let roomCode = "";
-    let teacherConnections = {}; // studentId -> DataConnection
+    let teacherConnections = {};
     let studentConn = null;
     let myStudentId = null;
     let selectedChipStudentId = null;
     let spinTimer = null;
     let reconnectTimer = null;
 
-    // Звуковий синтезатор (легке клацання при перелистуванні імен)
     let audioCtx = null;
     function playTick(freq = 520, duration = 0.03) {
       try {
@@ -1242,9 +1150,6 @@
       setTimeout(() => playTick(784, 0.25), 220);
     }
 
-    // =========================================================
-    // 2. УТИЛІТИ ТА НАВІГАЦІЯ
-    // =========================================================
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1282,7 +1187,6 @@
       label.textContent = text;
     }
 
-    // Перевірка ?room=XXXX у посиланні при відкритті на телефоні учня
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const urlRoom = params.get("room");
@@ -1312,9 +1216,6 @@
       showScreen("screenRole");
     }
 
-    // =========================================================
-    // 3. ЛОГІКА ВЧИТЕЛЯ (HOST)
-    // =========================================================
     function loginAsTeacher() {
       const savedPin = localStorage.getItem(LS_KEYS.pin) || "7777";
       const entered = document.getElementById("teacherPinInput").value.trim();
@@ -1357,6 +1258,10 @@
     }
 
     function startTeacherPeer(code) {
+      if (typeof Peer === "undefined") {
+        setConnectionStatus("offline", "Помилка завантаження модуля зв'язку");
+        return;
+      }
       setConnectionStatus("connecting", "Запуск кімнати...");
       const peerId = `ukr-7class-teacher-${code}`;
       peer = new Peer(peerId, { debug: 1 });
@@ -1378,8 +1283,7 @@
         });
       });
 
-      peer.on("error", (err) => {
-        console.warn("PeerJS teacher error:", err);
+      peer.on("error", () => {
         setConnectionStatus("offline", "Помилка мережі — оновіть");
       });
     }
@@ -1387,7 +1291,6 @@
     function handleTeacherMessage(conn, msg) {
       if (!msg || !msg.type) return;
 
-      // 1. Учень заходить на урок
       if (msg.type === "JOIN_STUDENT") {
         let student = null;
         if (msg.studentId) {
@@ -1421,7 +1324,6 @@
         broadcastState();
       }
 
-      // 2. Учень обирає один із 10 варіантів
       if (msg.type === "CLAIM_VARIANT") {
         const { studentId, variantNum } = msg;
         if (lessonState.isSpinning) return;
@@ -1445,7 +1347,6 @@
         lessonState.solvingStudentId = student.id;
         lessonState.pickingNextStudentId = null;
 
-        // Якщо всі 10 варіантів розібрали (для 11-го та 12-го учня відкриваємо 2-й цикл)
         const claimedInCycle = lessonState.students.filter(
           s => s.variant !== null && s.cycle === lessonState.allVariantsCycle
         ).length;
@@ -1462,7 +1363,6 @@
         broadcastState();
       }
 
-      // 3. Учень виконав завдання і натиснув "Завдання виконано — обрати наступного"
       if (msg.type === "FINISH_TASK") {
         const { studentId } = msg;
         if (lessonState.isSpinning) return;
@@ -1476,7 +1376,6 @@
 
         const remaining = lessonState.students.filter(s => !s.drawn);
         if (remaining.length === 0) {
-          // Усі 12 учнів завершили естафету!
           lessonState.pickingNextStudentId = null;
           lessonState.activeWinnerId = null;
           lessonState.lastBannerTitle = "Естафету завершено!";
@@ -1494,7 +1393,6 @@
         broadcastState();
       }
 
-      // 4. Учень обирає наступного однокласника (конкретно зі списку або випадково)
       if (msg.type === "PICK_NEXT_STUDENT") {
         const { fromStudentId, nextStudentId } = msg;
         if (lessonState.isSpinning) return;
@@ -1516,7 +1414,6 @@
           nextStudent = remaining.find(s => s.id === nextStudentId);
         }
         if (!nextStudent) {
-          // Випадковий вибір серед решти учнів
           nextStudent = remaining[Math.floor(Math.random() * remaining.length)];
         }
 
@@ -1528,7 +1425,6 @@
       }
     }
 
-    // Спільний запуск ходу для обраного учня (від вчителя або по естафеті від попереднього учня)
     function launchTurnForStudent(winner, passedByName) {
       winner.drawn = true;
       lessonState.isSpinning = true;
@@ -1537,8 +1433,6 @@
       lessonState.pickingNextStudentId = null;
       saveTeacherStorage();
 
-      // Якщо учень обрав конкретного однокласника — коротка динамічна анімація передачі ходу;
-      // якщо випадковий вибір — повна рулетка по списку
       const poolNames = lessonState.students.map(s => s.name);
       const steps = passedByName ? 14 : 26;
       const sequence = [];
@@ -1613,18 +1507,15 @@
       });
     }
 
-    // Запуск жеребкування вчителем ("СТАРТ")
     function teacherStartDraw() {
       if (lessonState.isSpinning) return;
 
-      // Якщо зараз хтось виконує або обирає наступного — попереджаємо вчителя, що це примусовий перехід
       if (lessonState.solvingStudentId || lessonState.pickingNextStudentId) {
         const busyId = lessonState.solvingStudentId || lessonState.pickingNextStudentId;
         const busySt = lessonState.students.find(s => s.id === busyId);
         if (busySt) {
           const ok = confirm(
-            `Зараз хід у учня: ${busySt.name}.
-Позначити його завдання як виконане та запустити вибір наступного учня?`
+            `Зараз хід у учня: ${busySt.name}.\nПозначити його завдання як виконане та запустити вибір наступного учня?`
           );
           if (!ok) return;
           busySt.completed = true;
@@ -1652,7 +1543,6 @@
       launchTurnForStudent(winner, null);
     }
 
-    // Вчитель може вручну передати хід конкретному учневі зі списку
     function teacherHandTurnTo(studentId) {
       if (lessonState.isSpinning) return;
       const target = lessonState.students.find(s => s.id === studentId);
@@ -1665,7 +1555,6 @@
       launchTurnForStudent(target, "Вчитель");
     }
 
-    // Спільна функція анімації перелистування ("перелистується вибір")
     function runFlipAnimation({ windowEl, textEl, labelEl, subEl, sequence, onComplete }) {
       clearTimeout(spinTimer);
       windowEl.classList.remove("winner", "relay");
@@ -1704,7 +1593,6 @@
       const onlineCount = lessonState.students.filter(s => s.online).length;
       document.getElementById("teacherOnlineCount").textContent = onlineCount;
 
-      // Оновлюємо верхній банер статусу вчителя, якщо не крутиться барабан
       if (!lessonState.isSpinning && lessonState.lastBannerText) {
         const winEl = document.getElementById("teacherRouletteWindow");
         winEl.classList.remove("spinning");
@@ -1716,7 +1604,6 @@
         document.getElementById("teacherRouletteSub").textContent = lessonState.lastBannerSub || "";
       }
 
-      // Список 12 учнів
       const rosterEl = document.getElementById("teacherRosterList");
       rosterEl.innerHTML = lessonState.students.map(s => {
         let itemClass = "roster-item";
@@ -1743,18 +1630,17 @@
         return `
           <div class="${itemClass}">
             <div class="roster-left">
-              <span class="dot-online ${s.online ? "active" : ""}" title="${s.online ? "Онлайн з телефону" : "Не підключено"}"></span>
+              <span class="dot-online ${s.online ? "active" : ""}"></span>
               <span>${s.id}. ${s.name}</span>
             </div>
             <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
               ${badgeHtml}
-              ${canHandTurn ? `<button class="btn btn-outline btn-xs" title="Передати хід цьому учню" onclick="teacherHandTurnTo(${s.id})">▶</button>` : ""}
+              ${canHandTurn ? `<button type="button" class="btn btn-outline btn-xs" onclick="teacherHandTurnTo(${s.id})">▶</button>` : ""}
             </div>
           </div>
         `;
       }).join("");
 
-      // Сітка 10 варіантів у вчителя
       const vGrid = document.getElementById("teacherVariantsGrid");
       vGrid.innerHTML = lessonState.tasks.map(t => {
         const owner = lessonState.students.find(
@@ -1802,7 +1688,7 @@
       const inviteUrl = `${baseUrl}?room=${roomCode}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(inviteUrl).then(() => {
-          showToast("Посилання скопійовано! Надішліть його учням у чат.");
+          showToast("Посилання скопійовано!");
         }).catch(() => {
           prompt("Скопіюйте це посилання для учнів:", inviteUrl);
         });
@@ -1811,18 +1697,15 @@
       }
     }
 
-    // Редагування списку 12 учнів
     function openEditStudentsModal() {
       document.getElementById("textareaStudents").value =
-        lessonState.students.map(s => s.name).join("
-");
+        lessonState.students.map(s => s.name).join("\n");
       document.getElementById("modalEditStudents").classList.add("active");
     }
 
     function saveStudentsList() {
       const lines = document.getElementById("textareaStudents").value
-        .split("
-")
+        .split("\n")
         .map(l => l.trim())
         .filter(Boolean);
 
@@ -1850,7 +1733,6 @@
       showToast("Список 12 учнів оновлено!");
     }
 
-    // Редагування 10 завдань
     function openEditTasksModal() {
       const box = document.getElementById("tasksEditorContainer");
       box.innerHTML = lessonState.tasks.map(t => `
@@ -1871,7 +1753,7 @@
       renderTeacherDashboard();
       broadcastState();
       closeModal("modalEditTasks");
-      showToast("Завдання збережено та оновлено в учнів!");
+      showToast("Завдання збережено!");
     }
 
     function openChangePinModal() {
@@ -1909,8 +1791,7 @@
           `"${(taskObj ? taskObj.text : "").replace(/"/g, '""')}"`
         ].join(";"));
       });
-      const blob = new Blob(["﻿" + rows.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1919,9 +1800,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // =========================================================
-    // 4. ЛОГІКА УЧНЯ (CLIENT НА ТЕЛЕФОНІ)
-    // =========================================================
     function renderStudentChips() {
       const container = document.getElementById("studentChipsContainer");
       const query = document.getElementById("studentNameInput").value.trim().toLowerCase();
@@ -1929,15 +1807,18 @@
         s.name.toLowerCase().includes(query)
       );
 
-      container.innerHTML = filtered.map(s => `
-        <button
-          type="button"
-          class="name-chip ${selectedChipStudentId === s.id ? "selected" : ""}"
-          onclick="selectStudentChip(${s.id}, '${s.name.replace(/'/g, "\'")}')"
-        >
-          ${s.name}
-        </button>
-      `).join("");
+      container.innerHTML = filtered.map(s => {
+        const safeName = encodeURIComponent(s.name);
+        return `
+          <button
+            type="button"
+            class="name-chip ${selectedChipStudentId === s.id ? "selected" : ""}"
+            onclick="selectStudentChip(${s.id}, decodeURIComponent('${safeName}'))"
+          >
+            ${s.name}
+          </button>
+        `;
+      }).join("");
     }
 
     function filterStudentChips() {
@@ -1973,6 +1854,10 @@
     }
 
     function connectStudentToTeacher(code, studentId, typedName) {
+      if (typeof Peer === "undefined") {
+        setConnectionStatus("offline", "Помилка модуля зв'язку");
+        return;
+      }
       setConnectionStatus("connecting", "Підключення до вчителя...");
       if (peer) {
         try { peer.destroy(); } catch (e) {}
@@ -2005,8 +1890,7 @@
         });
       });
 
-      peer.on("error", (err) => {
-        console.warn("Student Peer error:", err);
+      peer.on("error", () => {
         setConnectionStatus("offline", "Не вдалося знайти кімнату");
         const errEl = document.getElementById("studentLoginError");
         errEl.textContent = "Кімнату вчителя не знайдено. Перевірте 4-значний код уроку.";
@@ -2076,7 +1960,6 @@
       const isMyTurnToPickVariant = (lessonState.activeWinnerId === myStudentId);
       const isMyTurnToPickNext = (lessonState.pickingNextStudentId === myStudentId);
 
-      // 1. Панель вибору наступного учня (якщо САМЕ Я щойно виконав завдання)
       const relayBox = document.getElementById("studentRelayPickerBox");
       if (isMyTurnToPickNext) {
         const remaining = lessonState.students.filter(s => !s.drawn && s.id !== myStudentId);
@@ -2096,7 +1979,6 @@
         relayBox.style.display = "none";
       }
 
-      // 2. Закріплене завдання учня (якщо він уже обрав свій варіант)
       const myTaskBox = document.getElementById("studentMyTaskBox");
       const finishArea = document.getElementById("studentFinishActionArea");
       if (me && me.variant !== null) {
@@ -2117,7 +1999,6 @@
         myTaskBox.style.display = "none";
       }
 
-      // 3. Вікно статусу естафети / барабана
       const winEl = document.getElementById("studentRouletteWindow");
       const textEl = document.getElementById("studentRouletteText");
       const labelEl = document.getElementById("studentRouletteLabel");
@@ -2166,7 +2047,6 @@
         subEl.textContent = "Коли вчитель натисне «Старт», почнеться естафета завдань.";
       }
 
-      // 4. Сітка 10 варіантів завдань
       const claimedCount = lessonState.students.filter(
         s => s.variant !== null && s.cycle === lessonState.allVariantsCycle
       ).length;
