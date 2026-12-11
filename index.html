@@ -887,4 +887,1722 @@
           </div>
         </div>
 
-        <div style="margin-top:10px; display:flex; justify-content
+        <div style="margin-top:10px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; font-size:0.8rem; color:#cbd5e1;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="chkOnlyOnline" />
+            Обмежити вибір лише тими, хто підключився з телефону
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 id="teacherRosterHeading">Список класу (12 учнів)</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditStudentsModal()">✏️ Редагувати список</button>
+        </div>
+        <p class="desc" style="margin-bottom:8px;">
+          Усі 12 учнів беруть участь незалежно від того, чи є вони онлайн (<span style="color:#16a34a; font-weight:700;">●</span>) чи працюють у класі без телефона (<span style="color:#64748b; font-weight:700;">●</span>).
+        </p>
+        <div class="roster-list" id="teacherRosterList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 id="teacherVariantsHeading">Варіанти завдань (20)</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openEditTasksModal()">📝 Редагувати завдання</button>
+        </div>
+        <p class="desc" id="teacherVariantsDesc" style="margin-bottom:8px;">
+          Натисніть на картку будь-якого варіанта, щоб відкрити його умову на екрані.
+        </p>
+        <div class="variants-grid" id="teacherVariantsGrid"></div>
+
+        <div class="toolbar-row" style="margin-top:14px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="teacherResetRound()">🔄 Скинути вибір (новий урок)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportResultsCSV()">📥 Завантажити результати (CSV)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openChangePinModal()">🔑 Змінити PIN вчителя</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="modal-backdrop" id="modalViewTask">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewTaskModalTitle">Варіант №1</h2>
+        <button type="button" class="close-btn" onclick="closeModal('modalViewTask')">&times;</button>
+      </div>
+      <div id="viewTaskModalOwner" style="margin-bottom:10px; font-size:0.86rem; font-weight:700; color:#1e40af;"></div>
+      <div class="my-task-content" id="viewTaskModalBody" style="font-size:1.08rem;"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline" id="viewTaskEditBtn" onclick="editFromViewModal()">✏️ Редагувати</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalViewTask')">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalEditStudents">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Редагувати список 12 учнів</h2>
+        <button type="button" class="close-btn" onclick="closeModal('modalEditStudents')">&times;</button>
+      </div>
+      <textarea id="textareaStudents" rows="12" style="line-height:1.5; font-size:0.92rem;"></textarea>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalEditStudents')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveStudentsList()">Зберегти список</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalEditTasks">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Умови варіантів завдань</h2>
+        <button type="button" class="close-btn" onclick="closeModal('modalEditTasks')">&times;</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="addEditorVariantRow()">➕ Додати варіант</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="removeLastEditorVariantRow()">➖ Видалити останній</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetEditorToDefaultTasks()">↺ Стандартні 20</button>
+      </div>
+      <div id="tasksEditorContainer"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalEditTasks')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveTasksList()">Зберегти завдання</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalChangePin">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Змінити код (PIN) вчителя</h2>
+        <button type="button" class="close-btn" onclick="closeModal('modalChangePin')">&times;</button>
+      </div>
+      <label class="field-label">Новий код вчителя (мінімум 4 символи)</label>
+      <input type="text" id="newPinInput" placeholder="Наприклад: 2026" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalChangePin')">Скасувати</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewPin()">Зберегти код</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MQTT_BROKERS = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt"
+    ];
+
+    const DEFAULT_STUDENTS = [
+      "Антонюк Валерій Віленович",
+      "Баранчук Назар Володимирович",
+      "Бевзо Ангеліна Степанівна",
+      "Гніда Діана Сергіївна",
+      "Дорош Евеліна Іванівна",
+      "Іванюк Тетяна Олексіївна",
+      "Карась Ангеліна Юріївна",
+      "Ковальчук Мирослава Володимирівна",
+      "Лисак Єгор Ігорович",
+      "Метельський Тимофій Юрійович",
+      "Федорова Вікторія Василівна",
+      "Цівінська Марія Артемівна"
+    ];
+
+    const DEFAULT_TASKS = [
+      { num: 1, text: "Виконайте множення:\n(x + 4)(x − 7)" },
+      { num: 2, text: "Виконайте множення:\n(a − 5)(a + 8)" },
+      { num: 3, text: "Виконайте множення:\n(y + 6)(y − 3)" },
+      { num: 4, text: "Виконайте множення:\n(b − 8)(b + 2)" },
+      { num: 5, text: "Виконайте множення:\n(2x − 3)(3x + 1)" },
+      { num: 6, text: "Виконайте множення:\n(3a + 2)(2a − 5)" },
+      { num: 7, text: "Виконайте множення:\n(4y − 1)(2y + 3)" },
+      { num: 8, text: "Виконайте множення:\n(2b + 5)(3b − 4)" },
+      { num: 9, text: "Виконайте множення:\n(3m − 4)(2m + 3)" },
+      { num: 10, text: "Виконайте множення:\n(5n + 1)(2n − 3)" },
+      { num: 11, text: "Виконайте множення:\n(x − 2)(x² + 3x − 5)" },
+      { num: 12, text: "Виконайте множення:\n(a + 3)(a² − 4a + 2)" },
+      { num: 13, text: "Виконайте множення:\n(y − 4)(y² + 2y + 5)" },
+      { num: 14, text: "Виконайте множення:\n(b + 2)(b² − 5b + 3)" },
+      { num: 15, text: "Виконайте множення:\n(m − 3)(m² + 4m − 1)" },
+      { num: 16, text: "Спростіть вираз:\n(x + 2)(x − 3) + (x + 4)(x − 1)" },
+      { num: 17, text: "Спростіть вираз:\n(a − 1)(a + 6) − (a − 2)(a + 3)" },
+      { num: 18, text: "Спростіть вираз:\n(y + 3)(y − 5) + (y − 2)(y + 4)" },
+      { num: 19, text: "Спростіть вираз:\n(b + 4)(b − 2) − (b − 3)(b + 1)" },
+      { num: 20, text: "Спростіть вираз:\n(c − 4)(c + 3) + (c + 5)(c − 2)" }
+    ];
+
+    const LS_KEYS = {
+      pin: "lesson7_teacher_pin_v1",
+      room: "lesson7_room_code_v1",
+      students: "lesson7_students_v2",
+      tasks: "lesson7_tasks_v5",
+      state: "lesson7_state_v7"
+    };
+
+    function sanitizeTasks(rawTasks) {
+      if (!Array.isArray(rawTasks) || rawTasks.length === 0) {
+        return DEFAULT_TASKS.map(t => ({ ...t }));
+      }
+      return rawTasks.map((item, i) => {
+        const num = i + 1;
+        const def = DEFAULT_TASKS[i];
+        const fallbackText = def ? def.text : `Виконайте завдання варіанта №${num}`;
+        return {
+          num: num,
+          text: (item && typeof item.text === "string" && item.text.trim()) ? item.text : fallbackText
+        };
+      });
+    }
+
+    let lessonState = {
+      students: loadJSON(LS_KEYS.students, DEFAULT_STUDENTS).map((name, idx) => ({
+        id: idx + 1,
+        name: name,
+        online: false,
+        drawn: false,
+        variant: null,
+        cycle: null,
+        completed: false,
+        pickedNextName: null
+      })),
+      tasks: sanitizeTasks(loadJSON(LS_KEYS.tasks, DEFAULT_TASKS)),
+      nextTurnMode: "student",
+      activeWinnerId: null,
+      solvingStudentId: null,
+      pickingNextStudentId: null,
+      lastBannerTitle: null,
+      lastBannerText: null,
+      lastBannerSub: null,
+      isSpinning: false,
+      allVariantsCycle: 1
+    };
+
+    const savedTeacherState = loadJSON(LS_KEYS.state, null);
+    if (savedTeacherState && Array.isArray(savedTeacherState.students) && savedTeacherState.students.length > 0) {
+      lessonState = Object.assign(lessonState, savedTeacherState);
+      lessonState.tasks = sanitizeTasks(lessonState.tasks);
+      if (lessonState.nextTurnMode !== "teacher") lessonState.nextTurnMode = "student";
+      lessonState.students.forEach(s => {
+        s.online = false;
+        if (typeof s.completed !== "boolean") s.completed = false;
+      });
+      lessonState.isSpinning = false;
+    }
+
+    let currentRole = null;
+    let mqttClient = null;
+    let brokerIndex = 0;
+    let roomCode = "";
+    let myClientId = "u7_" + Math.random().toString(16).slice(2, 10);
+    let studentLastSeen = {};
+    let teacherPresenceTimer = null;
+    let myStudentId = null;
+    let myTypedName = "";
+    let selectedChipStudentId = null;
+    let spinTimer = null;
+    let joinTimeout = null;
+    let pingInterval = null;
+    let viewingVariantNum = 1;
+    let editorDraftTasks = [];
+    let lastSpinId = "";
+
+    let audioCtx = null;
+    function playTick(freq = 520, duration = 0.03) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playWinChime() {
+      playTick(523, 0.12);
+      setTimeout(() => playTick(659, 0.12), 110);
+      setTimeout(() => playTick(784, 0.25), 220);
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveTeacherStorage() {
+      localStorage.setItem(LS_KEYS.state, JSON.stringify(lessonState));
+      localStorage.setItem(LS_KEYS.students, JSON.stringify(lessonState.students.map(s => s.name)));
+      localStorage.setItem(LS_KEYS.tasks, JSON.stringify(lessonState.tasks));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function setConnectionStatus(status, text) {
+      const pill = document.getElementById("connPill");
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      pill.style.display = "inline-flex";
+      dot.className = "status-dot " + (status === "online" ? "online" : status === "offline" ? "offline" : "");
+      label.textContent = text;
+    }
+
+    function getTopics(code) {
+      const base = `rsmuravski/7algebra/room/${code}`;
+      return {
+        state: `${base}/state`,
+        spin: `${base}/spin`,
+        toTeacher: `${base}/to_teacher`,
+        toStudent: (cid) => `${base}/to_student/${cid}`
+      };
+    }
+
+    function destroyMqtt() {
+      clearInterval(pingInterval);
+      clearInterval(teacherPresenceTimer);
+      clearTimeout(joinTimeout);
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get("room");
+      if (urlRoom && /^\d{4}$/.test(urlRoom)) {
+        document.getElementById("studentRoomInput").value = urlRoom;
+        chooseRole("student");
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (currentRole === "student" && myStudentId && mqttClient && mqttClient.connected) {
+        try {
+          mqttClient.publish(getTopics(roomCode).toTeacher, JSON.stringify({
+            type: "LEAVE_STUDENT",
+            studentId: myStudentId
+          }));
+        } catch (e) {}
+      }
+    });
+
+    function chooseRole(role) {
+      currentRole = role;
+      if (role === "student") {
+        document.getElementById("topbarRoleInfo").textContent = "Режим учня • Введіть прізвище";
+        renderStudentChips();
+        showScreen("screenStudentLogin");
+      } else {
+        document.getElementById("topbarRoleInfo").textContent = "Режим вчителя • Авторизація";
+        document.getElementById("teacherLoginError").style.display = "none";
+        showScreen("screenTeacherLogin");
+      }
+    }
+
+    function backToRoles() {
+      currentRole = null;
+      destroyMqtt();
+      const joinBtn = document.getElementById("btnJoinStudent");
+      if (joinBtn) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Увійти на урок →";
+      }
+      document.getElementById("topbarRoleInfo").textContent = "Оберіть роль для входу на урок";
+      document.getElementById("connPill").style.display = "none";
+      showScreen("screenRole");
+    }
+
+    function loginAsTeacher() {
+      const savedPin = localStorage.getItem(LS_KEYS.pin) || "7777";
+      const entered = document.getElementById("teacherPinInput").value.trim();
+      if (entered !== savedPin) {
+        document.getElementById("teacherLoginError").style.display = "block";
+        return;
+      }
+      document.getElementById("teacherLoginError").style.display = "none";
+      initTeacherSession();
+    }
+
+    function initTeacherSession() {
+      let savedRoom = localStorage.getItem(LS_KEYS.room);
+      if (!savedRoom || !/^\d{4}$/.test(savedRoom)) {
+        savedRoom = String(Math.floor(1000 + Math.random() * 9000));
+        localStorage.setItem(LS_KEYS.room, savedRoom);
+      }
+      roomCode = savedRoom;
+      document.getElementById("teacherRoomCodeDisplay").textContent = roomCode;
+      document.getElementById("topbarRoleInfo").textContent = `Вчитель • Кімната уроку №${roomCode}`;
+      showScreen("screenTeacherRoom");
+      renderTeacherDashboard();
+      startTeacherMqtt(roomCode);
+    }
+
+    function setNextTurnMode(mode) {
+      lessonState.nextTurnMode = mode === "teacher" ? "teacher" : "student";
+      if (lessonState.nextTurnMode === "teacher" && lessonState.pickingNextStudentId) {
+        lessonState.pickingNextStudentId = null;
+        lessonState.lastBannerTitle = "Режим вчителя";
+        lessonState.lastBannerText = "Натисніть «СТАРТ» для вибору наступного учня";
+        lessonState.lastBannerSub = "";
+      }
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+      showToast(
+        lessonState.nextTurnMode === "student"
+          ? "Режим естафети: після виконання завдання учень сам обирає наступного"
+          : "Режим вчителя: після виконання завдання наступного обирає вчитель"
+      );
+    }
+
+    function newRoomCode() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem(LS_KEYS.room, code);
+      roomCode = code;
+      document.getElementById("teacherRoomCodeDisplay").textContent = roomCode;
+      document.getElementById("topbarRoleInfo").textContent = `Вчитель • Кімната уроку №${roomCode}`;
+      studentLastSeen = {};
+      lessonState.students.forEach(s => s.online = false);
+      renderTeacherDashboard();
+      startTeacherMqtt(roomCode);
+      showToast(`Створено новий код уроку: ${roomCode}`);
+    }
+
+    function startTeacherMqtt(code) {
+      if (typeof mqtt === "undefined") {
+        setConnectionStatus("offline", "Помилка завантаження модуля зв'язку");
+        return;
+      }
+      destroyMqtt();
+      setConnectionStatus("connecting", "Запуск кімнати...");
+
+      const brokerUrl = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
+      const topics = getTopics(code);
+
+      mqttClient = mqtt.connect(brokerUrl, {
+        clientId: "t7a_" + Math.random().toString(16).slice(2, 10),
+        clean: true,
+        connectTimeout: 5000,
+        reconnectPeriod: 2000,
+        will: {
+          topic: topics.state,
+          payload: JSON.stringify({ closed: true }),
+          qos: 1,
+          retain: true
+        }
+      });
+
+      mqttClient.on("connect", () => {
+        setConnectionStatus("online", `Кімната ${code} активна (до 12 учнів)`);
+        mqttClient.subscribe(topics.toTeacher, { qos: 1 });
+        broadcastState();
+      });
+
+      mqttClient.on("message", (topic, payload) => {
+        if (topic === topics.toTeacher) {
+          try {
+            const msg = JSON.parse(payload.toString());
+            handleTeacherMessage(msg);
+          } catch (e) {}
+        }
+      });
+
+      mqttClient.on("reconnect", () => {
+        setConnectionStatus("connecting", "Відновлення зв'язку кімнати...");
+      });
+
+      mqttClient.on("error", () => {
+        brokerIndex += 1;
+        setConnectionStatus("offline", "Перемикання на резервний канал...");
+      });
+
+      teacherPresenceTimer = setInterval(() => {
+        const now = Date.now();
+        let changed = false;
+        lessonState.students.forEach(s => {
+          if (s.online && (!studentLastSeen[s.id] || now - studentLastSeen[s.id] > 22000)) {
+            s.online = false;
+            changed = true;
+          }
+        });
+        if (changed) {
+          renderTeacherDashboard();
+          broadcastState();
+        }
+      }, 8000);
+    }
+
+    function handleTeacherMessage(msg) {
+      if (!msg || !msg.type) return;
+      const topics = getTopics(roomCode);
+
+      if (msg.type === "PING") {
+        if (msg.studentId) {
+          const st = lessonState.students.find(s => Number(s.id) === Number(msg.studentId));
+          if (st) {
+            studentLastSeen[st.id] = Date.now();
+            if (!st.online) {
+              st.online = true;
+              renderTeacherDashboard();
+              broadcastState();
+            }
+          }
+        }
+        return;
+      }
+
+      if (msg.type === "LEAVE_STUDENT") {
+        const st = lessonState.students.find(s => Number(s.id) === Number(msg.studentId));
+        if (st && st.online) {
+          st.online = false;
+          delete studentLastSeen[st.id];
+          renderTeacherDashboard();
+          broadcastState();
+        }
+        return;
+      }
+
+      if (msg.type === "JOIN_STUDENT") {
+        let student = null;
+        if (msg.studentId) {
+          student = lessonState.students.find(s => Number(s.id) === Number(msg.studentId));
+        }
+        if (!student && msg.typedName) {
+          const query = msg.typedName.trim().toLowerCase();
+          student = lessonState.students.find(s => s.name.toLowerCase().includes(query));
+        }
+
+        if (!student) {
+          if (msg.clientId && mqttClient && mqttClient.connected) {
+            mqttClient.publish(topics.toStudent(msg.clientId), JSON.stringify({
+              type: "JOIN_ERROR",
+              message: `Прізвище не знайдено у списку ${lessonState.students.length} учнів. Оберіть себе зі списку нижче.`
+            }), { qos: 1 });
+          }
+          return;
+        }
+
+        student.online = true;
+        studentLastSeen[student.id] = Date.now();
+
+        if (msg.clientId && mqttClient && mqttClient.connected) {
+          mqttClient.publish(topics.toStudent(msg.clientId), JSON.stringify({
+            type: "JOIN_OK",
+            studentId: student.id,
+            studentName: student.name,
+            state: getPublicState()
+          }), { qos: 1 });
+        }
+
+        renderTeacherDashboard();
+        broadcastState();
+        return;
+      }
+
+      if (msg.type === "CLAIM_VARIANT") {
+        const studentId = Number(msg.studentId);
+        const variantNum = Number(msg.variantNum);
+        if (lessonState.isSpinning) return;
+        if (Number(lessonState.activeWinnerId) !== studentId) return;
+        assignVariantToStudent(studentId, variantNum, msg.clientId);
+        return;
+      }
+
+      if (msg.type === "FINISH_TASK") {
+        const studentId = Number(msg.studentId);
+        if (lessonState.isSpinning) return;
+        completeTaskForStudent(studentId);
+        return;
+      }
+
+      if (msg.type === "PICK_NEXT_STUDENT") {
+        const fromStudentId = Number(msg.fromStudentId);
+        const nextStudentId = msg.nextStudentId ? Number(msg.nextStudentId) : null;
+        if (lessonState.isSpinning) return;
+        if (Number(lessonState.pickingNextStudentId) !== fromStudentId) return;
+        passRelayFromStudent(fromStudentId, nextStudentId);
+      }
+    }
+
+    function assignVariantToStudent(studentId, variantNum, senderClientId) {
+      const student = lessonState.students.find(s => Number(s.id) === Number(studentId));
+      if (!student) return;
+
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const alreadyClaimed = lessonState.students.some(
+        s => Number(s.variant) === Number(variantNum) && s.cycle === lessonState.allVariantsCycle
+      );
+      if (alreadyClaimed) {
+        if (senderClientId && mqttClient && mqttClient.connected) {
+          mqttClient.publish(getTopics(roomCode).toStudent(senderClientId), JSON.stringify({
+            type: "TOAST",
+            message: "Цей варіант щойно обрали! Оберіть інший."
+          }), { qos: 1 });
+        } else {
+          showToast("Цей варіант уже зайнятий!");
+        }
+        return;
+      }
+
+      student.variant = Number(variantNum);
+      student.cycle = lessonState.allVariantsCycle;
+      student.completed = false;
+      lessonState.activeWinnerId = null;
+      lessonState.solvingStudentId = student.id;
+      lessonState.pickingNextStudentId = null;
+
+      const claimedInCycle = lessonState.students.filter(
+        s => s.variant !== null && s.cycle === lessonState.allVariantsCycle
+      ).length;
+      if (claimedInCycle >= tasks.length) {
+        lessonState.allVariantsCycle += 1;
+      }
+
+      lessonState.lastBannerTitle = "Виконання завдання";
+      lessonState.lastBannerText = `${student.name} → Варіант №${variantNum}`;
+      lessonState.lastBannerSub = lessonState.nextTurnMode === "student"
+        ? (student.online
+            ? "Після виконання завдання учень натисне кнопку і вибере наступного!"
+            : "Учень без телефона: після відповіді натисніть «Зарахувати виконання».")
+        : "Учень виконує завдання.";
+
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+    }
+
+    function completeTaskForStudent(studentId) {
+      const student = lessonState.students.find(s => Number(s.id) === Number(studentId));
+      if (!student) return;
+
+      student.completed = true;
+      if (Number(lessonState.solvingStudentId) === Number(student.id)) {
+        lessonState.solvingStudentId = null;
+      }
+
+      const totalCount = lessonState.students.length;
+      const remaining = lessonState.students.filter(s => !s.drawn);
+      if (remaining.length === 0) {
+        lessonState.pickingNextStudentId = null;
+        lessonState.activeWinnerId = null;
+        lessonState.lastBannerTitle = "Естафету завершено!";
+        lessonState.lastBannerText = `🎉 Усі ${totalCount} учнів виконали завдання!`;
+        lessonState.lastBannerSub = "Чудова робота! Всі завдання опрацьовано.";
+      } else if (lessonState.nextTurnMode === "student") {
+        lessonState.pickingNextStudentId = student.id;
+        lessonState.lastBannerTitle = "Передача естафети";
+        lessonState.lastBannerText = `${student.name} виконав(ла) завдання!`;
+        lessonState.lastBannerSub = student.online
+          ? `${student.name} зараз обирає наступного учня зі свого телефона...`
+          : `${student.name} без телефона — оберіть, кому він передає естафету в класі.`;
+      } else {
+        lessonState.pickingNextStudentId = null;
+        lessonState.lastBannerTitle = "Завдання виконано!";
+        lessonState.lastBannerText = `✅ ${student.name}${student.variant ? ` (Варіант №${student.variant})` : ""}`;
+        lessonState.lastBannerSub = "Натисніть «СТАРТ», щоб обрати наступного учня.";
+      }
+
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+    }
+
+    function passRelayFromStudent(fromStudentId, nextStudentId) {
+      const fromStudent = lessonState.students.find(s => Number(s.id) === Number(fromStudentId));
+      const remaining = lessonState.students.filter(s => !s.drawn);
+
+      if (remaining.length === 0) {
+        lessonState.pickingNextStudentId = null;
+        saveTeacherStorage();
+        renderTeacherDashboard();
+        broadcastState();
+        return;
+      }
+
+      let nextStudent = null;
+      if (nextStudentId) {
+        nextStudent = remaining.find(s => Number(s.id) === Number(nextStudentId));
+      }
+      if (!nextStudent) {
+        nextStudent = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+
+      if (fromStudent) {
+        fromStudent.pickedNextName = nextStudent.name;
+      }
+
+      launchTurnForStudent(nextStudent, fromStudent ? fromStudent.name : null);
+    }
+
+    function launchTurnForStudent(winner, passedByName) {
+      winner.drawn = true;
+      lessonState.isSpinning = true;
+      lessonState.activeWinnerId = winner.id;
+      lessonState.solvingStudentId = null;
+      lessonState.pickingNextStudentId = null;
+      saveTeacherStorage();
+
+      const tasksCount = sanitizeTasks(lessonState.tasks).length;
+      const poolNames = lessonState.students.map(s => s.name);
+      const steps = passedByName ? 14 : 26;
+      const sequence = [];
+      for (let i = 0; i < steps - 1; i++) {
+        let randomName = poolNames[Math.floor(Math.random() * poolNames.length)];
+        if (i > 0 && randomName === sequence[i - 1]) {
+          randomName = poolNames[(poolNames.indexOf(randomName) + 1) % poolNames.length];
+        }
+        sequence.push(randomName);
+      }
+      sequence.push(winner.name);
+
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(getTopics(roomCode).spin, JSON.stringify({
+          spinId: String(Date.now()) + "_" + Math.random().toString(16).slice(2, 6),
+          winnerId: winner.id,
+          winnerName: winner.name,
+          passedByName: passedByName,
+          sequence: sequence
+        }), { qos: 1 });
+      }
+
+      document.getElementById("btnTeacherStart").disabled = true;
+      runFlipAnimation({
+        windowEl: document.getElementById("teacherRouletteWindow"),
+        textEl: document.getElementById("teacherRouletteText"),
+        labelEl: document.getElementById("teacherRouletteLabel"),
+        subEl: document.getElementById("teacherRouletteSub"),
+        sequence: sequence,
+        onComplete: () => {
+          lessonState.isSpinning = false;
+          lessonState.lastBannerTitle = passedByName
+            ? `Естафета від: ${passedByName}`
+            : "Обрано учня!";
+          lessonState.lastBannerText = winner.name;
+          lessonState.lastBannerSub = winner.online
+            ? `${winner.name} обирає один із ${tasksCount} варіантів на телефоні...`
+            : `${winner.name} без телефона — натисніть на вільний варіант нижче, який назве учень.`;
+          saveTeacherStorage();
+          document.getElementById("btnTeacherStart").disabled = false;
+          renderTeacherDashboard();
+          broadcastState();
+        }
+      });
+    }
+
+    function getPublicState() {
+      return {
+        roomCode: roomCode,
+        students: lessonState.students,
+        tasks: sanitizeTasks(lessonState.tasks),
+        nextTurnMode: lessonState.nextTurnMode,
+        activeWinnerId: lessonState.activeWinnerId,
+        solvingStudentId: lessonState.solvingStudentId,
+        pickingNextStudentId: lessonState.pickingNextStudentId,
+        lastBannerTitle: lessonState.lastBannerTitle,
+        lastBannerText: lessonState.lastBannerText,
+        lastBannerSub: lessonState.lastBannerSub,
+        isSpinning: lessonState.isSpinning,
+        allVariantsCycle: lessonState.allVariantsCycle
+      };
+    }
+
+    function broadcastState() {
+      if (mqttClient && mqttClient.connected && roomCode) {
+        mqttClient.publish(
+          getTopics(roomCode).state,
+          JSON.stringify({ state: getPublicState(), ts: Date.now() }),
+          { qos: 1, retain: true }
+        );
+      }
+    }
+
+    function teacherStartDraw() {
+      if (lessonState.isSpinning) return;
+
+      if (lessonState.solvingStudentId || lessonState.pickingNextStudentId) {
+        const busyId = Number(lessonState.solvingStudentId || lessonState.pickingNextStudentId);
+        const busySt = lessonState.students.find(s => Number(s.id) === busyId);
+        if (busySt) {
+          const ok = confirm(
+            `Зараз хід у учня: ${busySt.name}.\nПозначити його завдання як виконане та запустити вибір наступного учня?`
+          );
+          if (!ok) return;
+          busySt.completed = true;
+          lessonState.solvingStudentId = null;
+          lessonState.pickingNextStudentId = null;
+        }
+      }
+
+      const onlyOnline = document.getElementById("chkOnlyOnline").checked;
+      let candidates = lessonState.students.filter(s => !s.drawn);
+      if (onlyOnline) {
+        candidates = candidates.filter(s => s.online);
+      }
+
+      if (candidates.length === 0) {
+        if (onlyOnline) {
+          showToast("Немає вільних підключених учнів. Зніміть галочку, щоб обирати з усіх 12.");
+        } else {
+          showToast(`Усі ${lessonState.students.length} учнів вже випадали! Натисніть «Скинути вибір» для нового кола.`);
+        }
+        return;
+      }
+
+      const winner = candidates[Math.floor(Math.random() * candidates.length)];
+      launchTurnForStudent(winner, null);
+    }
+
+    function teacherHandTurnTo(studentId) {
+      if (lessonState.isSpinning) return;
+      const target = lessonState.students.find(s => Number(s.id) === Number(studentId));
+      if (!target) return;
+
+      if (lessonState.solvingStudentId) {
+        const prev = lessonState.students.find(s => Number(s.id) === Number(lessonState.solvingStudentId));
+        if (prev) prev.completed = true;
+      }
+      launchTurnForStudent(target, "Вчитель");
+    }
+
+    function runFlipAnimation({ windowEl, textEl, labelEl, subEl, sequence, onComplete }) {
+      clearTimeout(spinTimer);
+      windowEl.classList.remove("winner", "relay");
+      windowEl.classList.add("spinning");
+      labelEl.textContent = "Перелистуємо список учнів...";
+      subEl.textContent = "Визначається учень, який виконуватиме завдання...";
+
+      let idx = 0;
+      const total = sequence.length;
+
+      function nextStep() {
+        if (idx >= total) {
+          windowEl.classList.remove("spinning");
+          windowEl.classList.add("winner");
+          playWinChime();
+          if (onComplete) onComplete();
+          return;
+        }
+
+        textEl.textContent = sequence[idx];
+        textEl.classList.remove("flip-anim");
+        void textEl.offsetWidth;
+        textEl.classList.add("flip-anim");
+        playTick(440 + idx * 10, 0.025);
+
+        const progress = idx / total;
+        const delay = Math.round(55 + Math.pow(progress, 2.5) * 260);
+        idx++;
+        spinTimer = setTimeout(nextStep, delay);
+      }
+
+      nextStep();
+    }
+
+    function teacherClickVariantCard(variantNum) {
+      const owner = lessonState.students.find(
+        s => Number(s.variant) === Number(variantNum) && s.cycle === lessonState.allVariantsCycle
+      );
+
+      if (!owner && lessonState.activeWinnerId && !lessonState.isSpinning) {
+        const activeSt = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+        if (activeSt) {
+          const confirmMsg = activeSt.online
+            ? `Учень ${activeSt.name} підключений онлайн, але ще не натиснув варіант.\nПризначити йому Варіант №${variantNum} з екрана вчителя?`
+            : `Призначити Варіант №${variantNum} учню ${activeSt.name}?`;
+          if (confirm(confirmMsg)) {
+            assignVariantToStudent(activeSt.id, variantNum, null);
+            openVariantModal(variantNum, true);
+            return;
+          }
+        }
+      }
+
+      openVariantModal(variantNum, true);
+    }
+
+    function openVariantModal(variantNum, isTeacherMode) {
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const taskObj = tasks.find(t => Number(t.num) === Number(variantNum));
+      if (!taskObj) return;
+
+      viewingVariantNum = taskObj.num;
+      document.getElementById("viewTaskModalTitle").textContent = `Варіант №${taskObj.num}`;
+
+      const owner = lessonState.students.find(
+        s => Number(s.variant) === Number(taskObj.num) && s.cycle === lessonState.allVariantsCycle
+      );
+      const ownerEl = document.getElementById("viewTaskModalOwner");
+      ownerEl.textContent = owner ? `Виконує: ${owner.name}` : "Статус: Вільний варіант";
+
+      document.getElementById("viewTaskModalBody").textContent = taskObj.text;
+      document.getElementById("viewTaskEditBtn").style.display = isTeacherMode ? "inline-flex" : "none";
+      document.getElementById("modalViewTask").classList.add("active");
+    }
+
+    function editFromViewModal() {
+      closeModal("modalViewTask");
+      openEditTasksModal(viewingVariantNum);
+    }
+
+    function renderTeacherDashboard() {
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const totalStudents = lessonState.students.length;
+      const onlineCount = lessonState.students.filter(s => s.online).length;
+
+      document.getElementById("teacherRosterHeading").textContent = `Список класу (${totalStudents} учнів)`;
+      document.getElementById("teacherVariantsHeading").textContent = `Варіанти завдань (${tasks.length})`;
+      document.getElementById("btnTeacherStart").textContent = `🎲 СТАРТ (випадковий вибір з усіх ${totalStudents})`;
+
+      const btnStudentMode = document.getElementById("btnModeStudent");
+      const btnTeacherMode = document.getElementById("btnModeTeacher");
+      if (lessonState.nextTurnMode === "student") {
+        btnStudentMode.className = "mode-pill-btn active-student";
+        btnTeacherMode.className = "mode-pill-btn";
+      } else {
+        btnStudentMode.className = "mode-pill-btn";
+        btnTeacherMode.className = "mode-pill-btn active-teacher";
+      }
+
+      if (!lessonState.isSpinning && lessonState.lastBannerText) {
+        const winEl = document.getElementById("teacherRouletteWindow");
+        winEl.classList.remove("spinning");
+        winEl.classList.toggle("relay", Boolean(lessonState.pickingNextStudentId));
+        winEl.classList.toggle("winner", !lessonState.pickingNextStudentId);
+        document.getElementById("teacherRouletteLabel").textContent =
+          lessonState.lastBannerTitle || "Естафета 7-7 класу";
+        document.getElementById("teacherRouletteText").textContent = lessonState.lastBannerText;
+        document.getElementById("teacherRouletteSub").textContent = lessonState.lastBannerSub || "";
+      } else if (!lessonState.isSpinning) {
+        document.getElementById("teacherRouletteSub").innerHTML =
+          `Підключено з телефону: <strong id="teacherOnlineCount">${onlineCount}</strong> із ${totalStudents} (усі ${totalStudents} беруть участь)`;
+      }
+
+      const assistBox = document.getElementById("teacherAssistBox");
+      if (!lessonState.isSpinning && lessonState.activeWinnerId) {
+        const activeSt = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+        if (activeSt) {
+          assistBox.style.display = "block";
+          assistBox.innerHTML = `
+            <div class="teacher-assist-title">
+              ${activeSt.online
+                ? `📱 ${activeSt.name} (онлайн) обирає варіант на телефоні. Також можна натиснути вільний варіант нижче:`
+                : `🏫 ${activeSt.name} без телефона — натисніть нижче на вільний варіант, який обере учень:`}
+            </div>
+          `;
+        } else {
+          assistBox.style.display = "none";
+        }
+      } else if (!lessonState.isSpinning && lessonState.solvingStudentId) {
+        const solvSt = lessonState.students.find(s => Number(s.id) === Number(lessonState.solvingStudentId));
+        if (solvSt) {
+          assistBox.style.display = "block";
+          assistBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div class="teacher-assist-title" style="margin-bottom:0;">
+                ✍️ ${solvSt.name} виконує Варіант №${solvSt.variant} ${solvSt.online ? "(онлайн)" : "(без телефона)"}
+              </div>
+              <button type="button" class="btn btn-start btn-sm" onclick="completeTaskForStudent(${solvSt.id})">
+                ✅ Зарахувати виконання
+              </button>
+            </div>
+          `;
+        } else {
+          assistBox.style.display = "none";
+        }
+      } else if (!lessonState.isSpinning && lessonState.pickingNextStudentId && lessonState.nextTurnMode === "student") {
+        const pickSt = lessonState.students.find(s => Number(s.id) === Number(lessonState.pickingNextStudentId));
+        const remaining = lessonState.students.filter(s => !s.drawn && Number(s.id) !== Number(lessonState.pickingNextStudentId));
+        if (pickSt && remaining.length > 0) {
+          assistBox.style.display = "block";
+          assistBox.innerHTML = `
+            <div class="teacher-assist-title">
+              🤝 ${pickSt.name} ${pickSt.online ? "(онлайн) обирає наступного — або передайте хід за його вибором:" : "(без телефона) — оберіть, кому він передає естафету:"}
+            </div>
+            <div class="teacher-assist-candidates">
+              <button type="button" class="assist-chip" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="passRelayFromStudent(${pickSt.id}, null)">
+                🎲 Випадково
+              </button>
+              ${remaining.map(r => `
+                <button type="button" class="assist-chip" onclick="passRelayFromStudent(${pickSt.id}, ${r.id})">
+                  ${r.name} ${r.online ? "●" : ""}
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          assistBox.style.display = "none";
+        }
+      } else {
+        assistBox.style.display = "none";
+      }
+
+      const rosterEl = document.getElementById("teacherRosterList");
+      rosterEl.innerHTML = lessonState.students.map(s => {
+        let itemClass = "roster-item";
+        if (s.online) itemClass += " online";
+        if (s.completed) itemClass += " done";
+        else if (Number(lessonState.pickingNextStudentId) === Number(s.id)) itemClass += " picking";
+        else if (Number(lessonState.solvingStudentId) === Number(s.id)) itemClass += " solving";
+
+        let badgeHtml = `<span class="badge">${s.online ? "Онлайн • очікує" : "У класі • очікує"}</span>`;
+        if (Number(lessonState.pickingNextStudentId) === Number(s.id)) {
+          badgeHtml = `<span class="badge purple">Обирає наступного...</span>`;
+        } else if (s.completed && s.variant !== null) {
+          badgeHtml = `<span class="badge green">Виконав (В-${s.variant})</span>`;
+        } else if (Number(lessonState.solvingStudentId) === Number(s.id) && s.variant !== null) {
+          badgeHtml = `<span class="badge blue">Виконує В-${s.variant}</span>`;
+        } else if (Number(lessonState.activeWinnerId) === Number(s.id)) {
+          badgeHtml = `<span class="badge amber">Обирає варіант...</span>`;
+        } else if (s.drawn) {
+          badgeHtml = `<span class="badge amber">Випав</span>`;
+        }
+
+        const canHandTurn = !s.drawn && !lessonState.isSpinning;
+
+        return `
+          <div class="${itemClass}">
+            <div class="roster-left">
+              <span class="dot-online ${s.online ? "active" : ""}" title="${s.online ? "Підключений з телефона" : "Без телефона / офлайн"}"></span>
+              <span>${s.id}. ${s.name}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              ${badgeHtml}
+              ${canHandTurn ? `<button type="button" class="btn btn-outline btn-xs" title="Передати хід цьому учню" onclick="teacherHandTurnTo(${s.id})">▶</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const variantsDesc = document.getElementById("teacherVariantsDesc");
+      if (lessonState.activeWinnerId) {
+        const activeSt = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+        variantsDesc.innerHTML = `<strong style="color:#1d4ed8;">Натисніть на вільний варіант, щоб призначити його учню (${activeSt ? activeSt.name : ""}), або на зайнятий — для перегляду умови:</strong>`;
+      } else {
+        variantsDesc.textContent = "Натисніть на картку будь-якого варіанта, щоб відкрити його умову на екрані.";
+      }
+
+      const vGrid = document.getElementById("teacherVariantsGrid");
+      vGrid.innerHTML = tasks.map(t => {
+        const owner = lessonState.students.find(
+          s => Number(s.variant) === Number(t.num) && s.cycle === lessonState.allVariantsCycle
+        );
+        const isSelectingNow = Boolean(lessonState.activeWinnerId) && !owner;
+        return `
+          <div class="variant-card ${owner ? "claimed" : (isSelectingNow ? "selectable" : "")}" onclick="teacherClickVariantCard(${t.num})">
+            <div class="v-num">Варіант ${t.num}</div>
+            <div class="v-status">${owner ? `🔒 ${owner.name}` : (isSelectingNow ? "✅ Обрати для учня" : "👁 Відкрити завдання")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function teacherResetRound() {
+      const tasksCount = sanitizeTasks(lessonState.tasks).length;
+      if (!confirm(`Скинути результати естафети та звільнити всі ${tasksCount} варіантів для нового уроку?`)) return;
+      lessonState.students.forEach(s => {
+        s.drawn = false;
+        s.variant = null;
+        s.cycle = null;
+        s.completed = false;
+        s.pickedNextName = null;
+      });
+      lessonState.activeWinnerId = null;
+      lessonState.solvingStudentId = null;
+      lessonState.pickingNextStudentId = null;
+      lessonState.lastBannerTitle = null;
+      lessonState.lastBannerText = null;
+      lessonState.lastBannerSub = null;
+      lessonState.isSpinning = false;
+      lessonState.allVariantsCycle = 1;
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+      document.getElementById("teacherRouletteWindow").classList.remove("winner", "spinning", "relay");
+      document.getElementById("teacherRouletteLabel").textContent = "Естафета 7-7 класу";
+      document.getElementById("teacherRouletteText").textContent = "Натисніть «СТАРТ»";
+      document.getElementById("teacherRouletteSub").innerHTML =
+        `Підключено з телефону: <strong id="teacherOnlineCount">${lessonState.students.filter(s => s.online).length}</strong> із ${lessonState.students.length} (усі ${lessonState.students.length} беруть участь)`;
+      showToast("Результати скинуто!");
+    }
+
+    function copyInviteLink() {
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      const inviteUrl = `${baseUrl}?room=${roomCode}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inviteUrl).then(() => {
+          showToast("Посилання скопійовано! Можуть заходити всі 12 учнів.");
+        }).catch(() => {
+          prompt("Скопіюйте це посилання для учнів:", inviteUrl);
+        });
+      } else {
+        prompt("Скопіюйте це посилання для учнів:", inviteUrl);
+      }
+    }
+
+    function openEditStudentsModal() {
+      document.getElementById("textareaStudents").value =
+        lessonState.students.map(s => s.name).join("\n");
+      document.getElementById("modalEditStudents").classList.add("active");
+    }
+
+    function saveStudentsList() {
+      const lines = document.getElementById("textareaStudents").value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        alert("Список не може бути порожнім.");
+        return;
+      }
+
+      const updated = lines.map((name, i) => {
+        const old = lessonState.students[i] || {
+          id: i + 1, online: false, drawn: false, variant: null, cycle: null, completed: false, pickedNextName: null
+        };
+        return { ...old, id: i + 1, name: name };
+      });
+      lessonState.students = updated;
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+      closeModal("modalEditStudents");
+      showToast(`Список учнів оновлено (${updated.length} осіб)!`);
+    }
+
+    function syncDraftTasksFromDOM() {
+      editorDraftTasks = editorDraftTasks.map((t, idx) => {
+        const el = document.getElementById(`taskEdit_${idx + 1}`);
+        return { num: idx + 1, text: el ? el.value : t.text };
+      });
+    }
+
+    function renderTasksEditorList(focusNum) {
+      const box = document.getElementById("tasksEditorContainer");
+      box.innerHTML = editorDraftTasks.map(t => `
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Варіант №${t.num}</label>
+          <textarea id="taskEdit_${t.num}" rows="2">${t.text}</textarea>
+        </div>
+      `).join("");
+      if (focusNum) {
+        setTimeout(() => {
+          const el = document.getElementById(`taskEdit_${focusNum}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.focus();
+          }
+        }, 120);
+      }
+    }
+
+    function openEditTasksModal(focusNum) {
+      editorDraftTasks = sanitizeTasks(lessonState.tasks).map(t => ({ ...t }));
+      renderTasksEditorList(focusNum);
+      document.getElementById("modalEditTasks").classList.add("active");
+    }
+
+    function addEditorVariantRow() {
+      syncDraftTasksFromDOM();
+      const nextNum = editorDraftTasks.length + 1;
+      editorDraftTasks.push({ num: nextNum, text: `Виконайте завдання варіанта №${nextNum}` });
+      renderTasksEditorList(nextNum);
+    }
+
+    function removeLastEditorVariantRow() {
+      syncDraftTasksFromDOM();
+      if (editorDraftTasks.length <= 1) {
+        showToast("Має залишитися щонайменше 1 варіант.");
+        return;
+      }
+      editorDraftTasks.pop();
+      renderTasksEditorList();
+    }
+
+    function resetEditorToDefaultTasks() {
+      editorDraftTasks = DEFAULT_TASKS.map(t => ({ ...t }));
+      renderTasksEditorList();
+      showToast("Завантажено 20 стандартних варіантів (по 1 завданню)");
+    }
+
+    function saveTasksList() {
+      syncDraftTasksFromDOM();
+      lessonState.tasks = sanitizeTasks(editorDraftTasks);
+      saveTeacherStorage();
+      renderTeacherDashboard();
+      broadcastState();
+      closeModal("modalEditTasks");
+      showToast(`Збережено ${lessonState.tasks.length} варіантів завдань!`);
+    }
+
+    function openChangePinModal() {
+      document.getElementById("newPinInput").value = localStorage.getItem(LS_KEYS.pin) || "7777";
+      document.getElementById("modalChangePin").classList.add("active");
+    }
+
+    function saveNewPin() {
+      const val = document.getElementById("newPinInput").value.trim();
+      if (val.length < 4) {
+        alert("Введіть код довжиною щонайменше 4 символи.");
+        return;
+      }
+      localStorage.setItem(LS_KEYS.pin, val);
+      closeModal("modalChangePin");
+      showToast(`Новий PIN вчителя збережено: ${val}`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function exportResultsCSV() {
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const rows = [
+        ["№", "Прізвище та ім'я учня", "Підключення", "Обраний варіант", "Статус", "Кому передав хід", "Текст завдання"].join(";")
+      ];
+      lessonState.students.forEach(s => {
+        const taskObj = tasks.find(t => Number(t.num) === Number(s.variant));
+        rows.push([
+          s.id,
+          `"${s.name.replace(/"/g, '""')}"`,
+          s.online ? "Онлайн (телефон)" : "У класі (офлайн)",
+          s.variant ? `Варіант ${s.variant}` : "Не обрано",
+          s.completed ? "Виконано" : (s.variant ? "Виконує" : "Очікує"),
+          `"${(s.pickedNextName || "").replace(/"/g, '""')}"`,
+          `"${(taskObj ? taskObj.text : "").replace(/"/g, '""')}"`
+        ].join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `estafeta_7-7klas_kimnata_${roomCode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderStudentChips() {
+      const container = document.getElementById("studentChipsContainer");
+      const query = document.getElementById("studentNameInput").value.trim().toLowerCase();
+      const filtered = lessonState.students.filter(s => s.name.toLowerCase().includes(query));
+
+      container.innerHTML = filtered.map(s => {
+        const safeName = encodeURIComponent(s.name);
+        return `
+          <button
+            type="button"
+            class="name-chip ${selectedChipStudentId === s.id ? "selected" : ""}"
+            onclick="selectStudentChip(${s.id}, decodeURIComponent('${safeName}'))"
+          >
+            ${s.name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function filterStudentChips() {
+      selectedChipStudentId = null;
+      renderStudentChips();
+    }
+
+    function selectStudentChip(id, name) {
+      selectedChipStudentId = id;
+      document.getElementById("studentNameInput").value = name;
+      renderStudentChips();
+    }
+
+    function joinAsStudent() {
+      const code = document.getElementById("studentRoomInput").value.trim();
+      const typedName = document.getElementById("studentNameInput").value.trim();
+      const errEl = document.getElementById("studentLoginError");
+
+      if (!/^\d{4}$/.test(code)) {
+        errEl.textContent = "Введіть коректний 4-значний код уроку від вчителя.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!typedName && !selectedChipStudentId) {
+        errEl.textContent = "Напишіть або оберіть своє прізвище зі списку.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      errEl.style.display = "none";
+      roomCode = code;
+      myTypedName = typedName;
+      connectStudentMqtt(code, selectedChipStudentId, typedName);
+    }
+
+    function connectStudentMqtt(code, studentId, typedName) {
+      if (typeof mqtt === "undefined") {
+        setConnectionStatus("offline", "Помилка модуля зв'язку");
+        return;
+      }
+
+      destroyMqtt();
+      setConnectionStatus("connecting", "Підключення до уроку...");
+
+      const joinBtn = document.getElementById("btnJoinStudent");
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.textContent = "Підключення...";
+      }
+
+      const topics = getTopics(code);
+      const brokerUrl = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
+      let enteredRoom = false;
+
+      const enterStudentRoom = (stId, stName, stateObj) => {
+        if (enteredRoom) return;
+        enteredRoom = true;
+        clearTimeout(joinTimeout);
+        myStudentId = Number(stId);
+        myTypedName = stName;
+        lessonState = stateObj;
+        lessonState.tasks = sanitizeTasks(lessonState.tasks);
+
+        if (joinBtn) {
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Увійти на урок →";
+        }
+        setConnectionStatus("online", "На уроці (онлайн)");
+        document.getElementById("topbarRoleInfo").textContent = `Учень: ${stName}`;
+        showScreen("screenStudentRoom");
+        renderStudentView();
+
+        clearInterval(pingInterval);
+        pingInterval = setInterval(() => {
+          if (mqttClient && mqttClient.connected && myStudentId) {
+            mqttClient.publish(topics.toTeacher, JSON.stringify({
+              type: "PING",
+              studentId: myStudentId,
+              clientId: myClientId
+            }));
+          }
+        }, 7000);
+      };
+
+      joinTimeout = setTimeout(() => {
+        if (enteredRoom) return;
+        brokerIndex += 1;
+        if (joinBtn) {
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Увійти на урок →";
+        }
+        setConnectionStatus("offline", "Кімнату не знайдено");
+        const errEl = document.getElementById("studentLoginError");
+        if (errEl) {
+          errEl.textContent = `Кімнату №${code} не знайдено або вчитель ще не відкрив панель. Перевірте код ${code} і натисніть «Увійти на урок» ще раз.`;
+          errEl.style.display = "block";
+        }
+      }, 6500);
+
+      mqttClient = mqtt.connect(brokerUrl, {
+        clientId: myClientId,
+        clean: true,
+        connectTimeout: 5000,
+        reconnectPeriod: 2000
+      });
+
+      mqttClient.on("connect", () => {
+        if (enteredRoom) {
+          setConnectionStatus("online", "На уроці (онлайн)");
+        }
+        mqttClient.subscribe([topics.state, topics.spin, topics.toStudent(myClientId)], { qos: 1 }, () => {
+          mqttClient.publish(topics.toTeacher, JSON.stringify({
+            type: "JOIN_STUDENT",
+            clientId: myClientId,
+            studentId: studentId,
+            typedName: typedName
+          }), { qos: 1 });
+        });
+      });
+
+      mqttClient.on("message", (topic, payload) => {
+        let msg = null;
+        try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+        if (!msg) return;
+
+        if (topic === topics.toStudent(myClientId)) {
+          if (msg.type === "JOIN_ERROR") {
+            clearTimeout(joinTimeout);
+            if (joinBtn) {
+              joinBtn.disabled = false;
+              joinBtn.textContent = "Увійти на урок →";
+            }
+            const errEl = document.getElementById("studentLoginError");
+            errEl.textContent = msg.message;
+            errEl.style.display = "block";
+            setConnectionStatus("offline", "Помилка входу");
+            return;
+          }
+          if (msg.type === "JOIN_OK") {
+            enterStudentRoom(msg.studentId, msg.studentName, msg.state);
+            return;
+          }
+          if (msg.type === "TOAST") {
+            showToast(msg.message);
+            return;
+          }
+        }
+
+        if (topic === topics.state && msg.state && !msg.closed) {
+          if (!enteredRoom) {
+            let found = null;
+            if (studentId) {
+              found = msg.state.students.find(s => Number(s.id) === Number(studentId));
+            }
+            if (!found && typedName) {
+              const q = typedName.trim().toLowerCase();
+              found = msg.state.students.find(s => s.name.toLowerCase().includes(q));
+            }
+            if (found) {
+              enterStudentRoom(found.id, found.name, msg.state);
+              mqttClient.publish(topics.toTeacher, JSON.stringify({
+                type: "JOIN_STUDENT",
+                clientId: myClientId,
+                studentId: found.id,
+                typedName: found.name
+              }), { qos: 1 });
+            }
+          } else {
+            lessonState = msg.state;
+            lessonState.tasks = sanitizeTasks(lessonState.tasks);
+            if (!lessonState.isSpinning) {
+              renderStudentView();
+            }
+          }
+          return;
+        }
+
+        if (topic === topics.spin && enteredRoom) {
+          if (msg.spinId && msg.spinId === lastSpinId) return;
+          lastSpinId = msg.spinId || "";
+          lessonState.isSpinning = true;
+          lessonState.activeWinnerId = Number(msg.winnerId);
+          lessonState.pickingNextStudentId = null;
+
+          runFlipAnimation({
+            windowEl: document.getElementById("studentRouletteWindow"),
+            textEl: document.getElementById("studentRouletteText"),
+            labelEl: document.getElementById("studentRouletteLabel"),
+            subEl: document.getElementById("studentRouletteSub"),
+            sequence: msg.sequence,
+            onComplete: () => {
+              lessonState.isSpinning = false;
+              renderStudentView();
+            }
+          });
+        }
+      });
+
+      mqttClient.on("reconnect", () => {
+        if (enteredRoom) {
+          setConnectionStatus("connecting", "Перепідключення...");
+        }
+      });
+
+      mqttClient.on("error", () => {
+        brokerIndex += 1;
+      });
+    }
+
+    function renderStudentView() {
+      const tasks = sanitizeTasks(lessonState.tasks);
+      const totalVariants = tasks.length;
+      const isStudentRelayMode = lessonState.nextTurnMode !== "teacher";
+
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      const activeWinner = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+      const solvingStudent = lessonState.students.find(s => Number(s.id) === Number(lessonState.solvingStudentId));
+      const pickingStudent = lessonState.students.find(s => Number(s.id) === Number(lessonState.pickingNextStudentId));
+
+      const isMyTurnToPickVariant = (Number(lessonState.activeWinnerId) === Number(myStudentId));
+      const isMyTurnToPickNext = isStudentRelayMode && (Number(lessonState.pickingNextStudentId) === Number(myStudentId));
+
+      const relayBox = document.getElementById("studentRelayPickerBox");
+      if (isMyTurnToPickNext) {
+        const remaining = lessonState.students.filter(s => !s.drawn && Number(s.id) !== Number(myStudentId));
+        if (remaining.length > 0) {
+          relayBox.style.display = "block";
+          const candGrid = document.getElementById("studentRelayCandidatesGrid");
+          candGrid.innerHTML = remaining.map(s => `
+            <button type="button" class="relay-candidate-btn" onclick="studentPickNext(${s.id})">
+              <span>${s.name}</span>
+              ${s.online ? `<span class="online-tag">● онлайн</span>` : `<span style="font-size:0.72rem; color:#64748b;">у класі</span>`}
+            </button>
+          `).join("");
+        } else {
+          relayBox.style.display = "none";
+        }
+      } else {
+        relayBox.style.display = "none";
+      }
+
+      const myTaskBox = document.getElementById("studentMyTaskBox");
+      const finishArea = document.getElementById("studentFinishActionArea");
+      const finishBtn = document.getElementById("btnStudentFinishTask");
+      if (me && me.variant !== null) {
+        const taskObj = tasks.find(t => Number(t.num) === Number(me.variant));
+        myTaskBox.style.display = "block";
+        document.getElementById("studentMyTaskTitle").textContent = me.completed
+          ? `✅ Виконано • Варіант №${me.variant}`
+          : `📝 Твій обраний варіант: Варіант №${me.variant}`;
+        document.getElementById("studentMyTaskText").textContent =
+          taskObj ? taskObj.text : `Завдання до варіанта №${me.variant}`;
+
+        if (!me.completed) {
+          finishArea.style.display = "block";
+          finishBtn.textContent = isStudentRelayMode
+            ? "✅ Завдання виконано — обрати наступного"
+            : "✅ Завдання виконано";
+        } else {
+          finishArea.style.display = "none";
+        }
+      } else {
+        myTaskBox.style.display = "none";
+      }
+
+      const winEl = document.getElementById("studentRouletteWindow");
+      const textEl = document.getElementById("studentRouletteText");
+      const labelEl = document.getElementById("studentRouletteLabel");
+      const subEl = document.getElementById("studentRouletteSub");
+
+      winEl.classList.remove("spinning", "winner", "relay");
+
+      if (activeWinner) {
+        winEl.classList.add("winner");
+        textEl.textContent = activeWinner.name;
+        if (isMyTurnToPickVariant) {
+          labelEl.textContent = "🎉 ХІД ПЕРЕЙШОВ ДО ТЕБЕ!";
+          subEl.innerHTML = `<strong>Натисни на один із вільних варіантів нижче (1–${totalVariants})!</strong>`;
+        } else {
+          labelEl.textContent = "Вибір варіанта";
+          subEl.textContent = `Очікуємо, поки ${activeWinner.name} обере варіант завдання...`;
+        }
+      } else if (pickingStudent) {
+        winEl.classList.add("relay");
+        textEl.textContent = `${pickingStudent.name} обирає наступного...`;
+        if (isMyTurnToPickNext) {
+          labelEl.textContent = "🤝 ТВОЯ ЧЕРГА ПЕРЕДАТИ ЕСТАФЕТУ";
+          subEl.innerHTML = "<strong>Обери однокласника у фіолетовій рамці вище!</strong>";
+        } else {
+          labelEl.textContent = "Передача естафети";
+          subEl.textContent = `${pickingStudent.name} виконав(ла) завдання і зараз обере, хто працюватиме далі.`;
+        }
+      } else if (solvingStudent) {
+        winEl.classList.add("winner");
+        textEl.textContent = `${solvingStudent.name} → Варіант №${solvingStudent.variant}`;
+        if (Number(solvingStudent.id) === Number(myStudentId)) {
+          labelEl.textContent = "✍️ ТИ ВИКОНУЄШ ЗАВДАННЯ";
+          subEl.innerHTML = isStudentRelayMode
+            ? "Розв’яжи завдання та натисни <strong>«✅ Завдання виконано — обрати наступного»</strong>!"
+            : "Розв’яжи завдання та натисни <strong>«✅ Завдання виконано»</strong>!";
+        } else {
+          labelEl.textContent = "Виконання завдання";
+          subEl.textContent = isStudentRelayMode
+            ? `Після виконання завдання ${solvingStudent.name} обере наступного учня.`
+            : `${solvingStudent.name} виконує завдання.`;
+        }
+      } else if (lessonState.lastBannerText) {
+        winEl.classList.add("winner");
+        labelEl.textContent = lessonState.lastBannerTitle || "Естафета 7-7 класу";
+        textEl.textContent = lessonState.lastBannerText;
+        subEl.textContent = lessonState.lastBannerSub || "";
+      } else {
+        labelEl.textContent = "Очікування старту";
+        textEl.textContent = me ? `Ти в списку: ${me.name}` : "Готові до старту!";
+        subEl.textContent = "Коли вчитель натисне «Старт», почнеться естафета завдань.";
+      }
+
+      document.getElementById("studentVariantsHeading").textContent = `${totalVariants} варіантів завдань`;
+      const claimedCount = lessonState.students.filter(
+        s => s.variant !== null && s.cycle === lessonState.allVariantsCycle
+      ).length;
+      document.getElementById("studentVariantsLeftBadge").textContent =
+        `Вільно: ${totalVariants - claimedCount} / ${totalVariants}`;
+
+      const hintEl = document.getElementById("studentVariantsHint");
+      if (isMyTurnToPickVariant) {
+        hintEl.innerHTML = "<strong style='color:#1d4ed8;'>Твоя черга! Обери будь-який вільний варіант завдання:</strong>";
+      } else {
+        hintEl.textContent = "Вибір варіанта відкриється на твоєму телефоні, коли тобі передадуть хід.";
+      }
+
+      const gridEl = document.getElementById("studentVariantsGrid");
+      gridEl.innerHTML = tasks.map(t => {
+        const owner = lessonState.students.find(
+          s => Number(s.variant) === Number(t.num) && s.cycle === lessonState.allVariantsCycle
+        );
+        const isMine = me && Number(me.variant) === Number(t.num);
+        const canSelect = isMyTurnToPickVariant && !owner;
+
+        let cardClass = "variant-card";
+        let statusText = "Вільний";
+        if (isMine) {
+          cardClass += " mine";
+          statusText = "✅ Твій варіант";
+        } else if (owner) {
+          cardClass += " claimed";
+          statusText = `🔒 ${owner.name}`;
+        } else if (canSelect) {
+          cardClass += " selectable";
+          statusText = "Натисни, щоб обрати";
+        }
+
+        return `
+          <div class="${cardClass}" onclick="studentClickVariantCard(${t.num})">
+            <div class="v-num">Варіант ${t.num}</div>
+            <div class="v-status">${statusText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function studentClickVariantCard(variantNum) {
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      const owner = lessonState.students.find(
+        s => Number(s.variant) === Number(variantNum) && s.cycle === lessonState.allVariantsCycle
+      );
+      const isMine = me && Number(me.variant) === Number(variantNum);
+      const isMyTurnToPickVariant = (Number(lessonState.activeWinnerId) === Number(myStudentId));
+
+      if (isMine) {
+        openVariantModal(variantNum, false);
+        return;
+      }
+
+      if (isMyTurnToPickVariant && !owner) {
+        studentPickVariant(variantNum);
+        return;
+      }
+
+      if (owner) {
+        showToast(`Варіант №${variantNum} уже обрав(ла) ${owner.name}.`);
+        return;
+      }
+
+      const activeWinner = lessonState.students.find(s => Number(s.id) === Number(lessonState.activeWinnerId));
+      if (activeWinner) {
+        showToast(`Зараз варіант обирає ${activeWinner.name}. Дочекайся своєї черги!`);
+      } else {
+        showToast("Зачекай, поки тобі передадуть хід!");
+      }
+    }
+
+    function studentPickVariant(variantNum) {
+      if (Number(lessonState.activeWinnerId) !== Number(myStudentId)) return;
+      if (!mqttClient || !mqttClient.connected) {
+        showToast("Відновлення зв'язку з уроком, спробуйте за секунду...");
+        return;
+      }
+
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      if (me) {
+        me.variant = Number(variantNum);
+        me.cycle = lessonState.allVariantsCycle;
+        me.completed = false;
+      }
+      lessonState.activeWinnerId = null;
+      lessonState.solvingStudentId = myStudentId;
+      renderStudentView();
+
+      const taskBox = document.getElementById("studentMyTaskBox");
+      if (taskBox) taskBox.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      mqttClient.publish(getTopics(roomCode).toTeacher, JSON.stringify({
+        type: "CLAIM_VARIANT",
+        clientId: myClientId,
+        studentId: myStudentId,
+        variantNum: Number(variantNum)
+      }), { qos: 1 });
+      playWinChime();
+    }
+
+    function studentFinishTask() {
+      if (!myStudentId) return;
+      if (!mqttClient || !mqttClient.connected) {
+        showToast("Відновлення зв'язку з уроком, спробуйте за секунду...");
+        return;
+      }
+
+      const me = lessonState.students.find(s => Number(s.id) === Number(myStudentId));
+      if (me) me.completed = true;
+      lessonState.solvingStudentId = null;
+      if (lessonState.nextTurnMode !== "teacher") {
+        lessonState.pickingNextStudentId = myStudentId;
+      }
+      renderStudentView();
+
+      const relayBox = document.getElementById("studentRelayPickerBox");
+      if (relayBox && relayBox.style.display !== "none") {
+        relayBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      mqttClient.publish(getTopics(roomCode).toTeacher, JSON.stringify({
+        type: "FINISH_TASK",
+        studentId: myStudentId
+      }), { qos: 1 });
+      playWinChime();
+    }
+
+    function studentPickNext(nextStudentId) {
+      if (Number(lessonState.pickingNextStudentId) !== Number(myStudentId)) return;
+      if (!mqttClient || !mqttClient.connected) {
+        showToast("Відновлення зв'язку з уроком, спробуйте за секунду...");
+        return;
+      }
+      mqttClient.publish(getTopics(roomCode).toTeacher, JSON.stringify({
+        type: "PICK_NEXT_STUDENT",
+        fromStudentId: myStudentId,
+        nextStudentId: nextStudentId
+      }), { qos: 1 });
+    }
+
+    function leaveStudentRoom() {
+      if (myStudentId && mqttClient && mqttClient.connected) {
+        try {
+          mqttClient.publish(getTopics(roomCode).toTeacher, JSON.stringify({
+            type: "LEAVE_STUDENT",
+            studentId: myStudentId
+          }));
+        } catch (e) {}
+      }
+      myStudentId = null;
+      destroyMqtt();
+      const joinBtn = document.getElementById("btnJoinStudent");
+      if (joinBtn) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Увійти на урок →";
+      }
+      setConnectionStatus("offline", "Відключено");
+      showScreen("screenStudentLogin");
+    }
+  </script>
+</body>
+</html>
